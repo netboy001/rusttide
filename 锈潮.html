@@ -1065,21 +1065,22 @@ function texGlow(color = '#9fe6ff') {
   return t;
 }
 
-/* 弹孔贴图：透明底、黑色穿孔、金属翻边与短裂纹 */
+/* 弹孔贴图：深黑穿孔、暗色翻边与短裂纹 */
 function texHole() {
   const S = 64, [c, g] = makeCanvas(S);
+  g.clearRect(0, 0, S, S);
   const gr = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
-  gr.addColorStop(0, 'rgba(0,0,0,0.98)');
-  gr.addColorStop(0.38, 'rgba(0,0,0,0.98)');
-  gr.addColorStop(0.45, 'rgba(120,130,136,0.38)');
-  gr.addColorStop(0.50, 'rgba(18,22,25,0.52)');
-  gr.addColorStop(0.59, 'rgba(0,0,0,0)');
+  gr.addColorStop(0, 'rgba(0,0,0,1)');
+  gr.addColorStop(0.40, 'rgba(0,0,0,1)');
+  gr.addColorStop(0.46, 'rgba(24,26,28,0.96)');
+  gr.addColorStop(0.50, 'rgba(58,61,64,0.55)');
+  gr.addColorStop(0.58, 'rgba(0,0,0,0)');
   g.fillStyle = gr; g.fillRect(0, 0, S, S);
-  g.strokeStyle = 'rgba(135,145,150,0.22)'; g.lineWidth = 1.4;
-  g.beginPath(); g.arc(S / 2, S / 2, 14, 0, TAU); g.stroke();
-  for (let i = 0; i < 7; i++) {
-    const a = rand(0, TAU), r = rand(15, 29);
-    g.strokeStyle = 'rgba(190,200,205,0.28)'; g.lineWidth = rand(1, 2);
+  g.strokeStyle = 'rgba(38,41,44,0.55)'; g.lineWidth = 1.4;
+  g.beginPath(); g.arc(S / 2, S / 2, 13, 0, TAU); g.stroke();
+  for (let i = 0; i < 5; i++) {
+    const a = rand(0, TAU), r = rand(15, 28);
+    g.strokeStyle = 'rgba(22,24,26,0.42)'; g.lineWidth = rand(1, 1.8);
     g.beginPath(); g.moveTo(S / 2, S / 2);
     g.lineTo(S / 2 + Math.cos(a) * r, S / 2 + Math.sin(a) * r); g.stroke();
   }
