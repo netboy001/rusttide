@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>锈潮 RUSTTIDE — 程序化单文件 FPS</title>
+<title>锈潮 — 单文件港口射击</title>
 <link rel="icon" href="data:,">
 <style>
 :root{
@@ -167,7 +167,7 @@ h1 em{font-style:normal;color:var(--amber);}
   box-shadow:0 0 14px rgba(255,180,84,.8);cursor:pointer;}
 .sensScale{display:flex;justify-content:space-between;margin-top:8px;
   font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--dim);}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:2px;margin:26px 0 30px;
+.stats{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;margin:26px 0 30px;
   max-width:520px;width:100%;}
 .stat{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);padding:13px 8px;}
 .stat b{display:block;font-family:var(--mono);font-size:22px;color:#eef6fa;font-weight:600;}
@@ -328,18 +328,18 @@ h1{color:var(--bone);text-shadow:0 0 56px rgba(255,179,71,.16);font-family:"Big 
   <div id="compassWrap"><div id="compassTape"></div><div id="compassStrip"></div><div id="compassCaret"></div><div id="compassDeg">000</div></div>
 
   <div id="objective">
-    <div class="obj-head">TASK // 切断中继</div>
-    <div id="objectiveText">CUT THE THREE UPLINKS</div>
+    <div class="obj-head">任务 // 切断中继</div>
+    <div id="objectiveText">切断三座上行中继</div>
     <div id="relayPips"><i></i><i></i><i></i></div>
-    <div class="obj-item" id="obj-A"><span class="obj-mark"></span><span class="obj-label">A · 堆场中继站</span><span class="obj-state">ONLINE</span></div>
-    <div class="obj-item" id="obj-B"><span class="obj-mark"></span><span class="obj-label">B · 仓库中继站</span><span class="obj-state">ONLINE</span></div>
-    <div class="obj-item" id="obj-C"><span class="obj-mark"></span><span class="obj-label">C · 码头中继站</span><span class="obj-state">ONLINE</span></div>
-    <div class="obj-item exfil" id="obj-EXFIL"><span class="obj-mark"></span><span class="obj-label">撤离 · 南端码头</span><span class="obj-state">LOCKED</span></div>
+    <div class="obj-item" id="obj-A"><span class="obj-mark"></span><span class="obj-label">A · 堆场中继站</span><span class="obj-state">在线</span></div>
+    <div class="obj-item" id="obj-B"><span class="obj-mark"></span><span class="obj-label">B · 仓库中继站</span><span class="obj-state">在线</span></div>
+    <div class="obj-item" id="obj-C"><span class="obj-mark"></span><span class="obj-label">C · 码头中继站</span><span class="obj-state">在线</span></div>
+    <div class="obj-item exfil" id="obj-EXFIL"><span class="obj-mark"></span><span class="obj-label">撤离 · 南端码头</span><span class="obj-state">未开启</span></div>
     <div class="obj-sec" id="obj-LOOT">补给点 · 0 / 3（可选）</div>
   </div>
 
   <div id="hpWrap">
-    <div class="hp-label">VITALS // 生命</div>
+    <div class="hp-label">生命 // 体征</div>
     <div id="hpBar"><div id="hpFill"></div></div>
     <div id="hpText">100</div>
   </div>
@@ -360,7 +360,7 @@ h1{color:var(--bone);text-shadow:0 0 56px rgba(255,179,71,.16);font-family:"Big 
   <div id="hitmarker"><span></span><span></span><span></span><span></span></div>
   <div id="killfeed"></div>
   <div id="contactWarn"></div>
-  <div id="radio"><b>CONTROL</b><span id="radioText"></span></div>
+  <div id="radio"><b>控制台</b><span id="radioText"></span></div>
 
   <div id="prompt">
     <div id="promptLabel">按住 E 切断</div>
@@ -375,23 +375,22 @@ h1{color:var(--bone);text-shadow:0 0 56px rgba(255,179,71,.16);font-family:"Big 
 
 <div id="touch">
   <div id="stick"><div id="stickKnob"></div></div>
-  <div class="tbtn" id="btnFire">FIRE</div>
-  <div class="tbtn" id="btnAim">AIM</div>
-  <div class="tbtn" id="btnJump">JUMP</div>
-  <div class="tbtn" id="btnReload">RLD</div>
-  <div class="tbtn" id="btnUse">USE</div>
-  <div class="tbtn" id="btnMelee">MELEE</div>
-  <div class="tbtn" id="btnSprint">RUN</div>
-  <div class="tbtn" id="btnCrouch">CRCH</div>
+  <div class="tbtn" id="btnFire">开火</div>
+  <div class="tbtn" id="btnAim">瞄准</div>
+  <div class="tbtn" id="btnJump">跳跃</div>
+  <div class="tbtn" id="btnReload">换弹</div>
+  <div class="tbtn" id="btnUse">使用</div>
+  <div class="tbtn" id="btnMelee">近战</div>
+  <div class="tbtn" id="btnSprint">冲刺</div>
+  <div class="tbtn" id="btnCrouch">蹲下</div>
 </div>
 
 <div class="screen" id="screen-title">
-  <div class="kicker">B4 &nbsp;//&nbsp; PORT AUTHORITY BREACH UNIT &nbsp;//&nbsp; 05:42</div>
+  <div class="kicker">四号泊位 &nbsp;//&nbsp; 港务局突破小队 &nbsp;//&nbsp; 05:42</div>
   <h1>锈<em>潮</em></h1>
-  <div class="en">r u s t t i d e &nbsp; · &nbsp; BERTH 4</div>
+  <div class="en">锈 潮 &nbsp; · &nbsp; 四 号 泊 位</div>
   <p class="desc">
-    The port’s security net has gone feral. Cut its three uplinks. Reach the boat.<br>
-    港口安防网络已经失控。切断堆场、仓库与码头的三座上行中继站，然后在南端码头登艇撤离。<br>
+    港口安防网络已经失控。切断堆场、仓库与码头的三座上行中继站，然后到南端码头登艇撤离。<br>
     <span style="color:#8d9aa3;font-size:12px">每切断一座，敌人都会更疯狂。补给点可选，撤离门禁只认三座中继站。</span>
   </p>
   <div class="ctl">
@@ -409,78 +408,78 @@ h1{color:var(--bone);text-shadow:0 0 56px rgba(255,179,71,.16);font-family:"Big 
     <div><b>ESC</b>暂停 / 设置</div>
   </div>
   <div class="btnRow">
-    <button class="cta" id="btnStart">DEPLOY · 进入码头</button>
-    <button class="ghost" id="btnTitleSettings">SETTINGS</button>
-    <button class="ghost" id="btnTitleControls">CONTROLS</button>
+    <button class="cta" id="btnStart">进入码头</button>
+    <button class="ghost" id="btnTitleSettings">设置</button>
+    <button class="ghost" id="btnTitleControls">操作说明</button>
   </div>
-  <div class="small">Every surface, machine and sound is generated in your browser. Nothing is downloaded.<br>点击开始后将锁定鼠标并开启声音 · 浏览器无法锁定时可按住鼠标拖动转向</div>
+  <div class="small">所有场景、机械与音效均在浏览器内实时生成，不下载任何资源。<br>点击开始后将锁定鼠标并开启声音 · 浏览器无法锁定时可按住鼠标拖动转向</div>
 </div>
 
 <div class="screen hidden" id="screen-pause">
-  <div class="kicker">OPERATION ON HOLD</div>
-  <div class="winTitle">Paused · 已暂停</div>
+  <div class="kicker">行动暂停</div>
+  <div class="winTitle">已暂停</div>
   <p class="desc" style="margin-bottom:24px;">行动暂停。按 ESC 或点击继续。</p>
   <div class="btnRow">
-    <button class="cta" id="btnResume">RESUME · 继续</button>
-    <button class="ghost" id="btnPauseSettings">SETTINGS</button>
-    <button class="ghost" id="btnPauseControls">CONTROLS</button>
-    <button class="ghost" id="btnRestart">RESTART</button>
+    <button class="cta" id="btnResume">继续行动</button>
+    <button class="ghost" id="btnPauseSettings">设置</button>
+    <button class="ghost" id="btnPauseControls">操作说明</button>
+    <button class="ghost" id="btnRestart">重新开始</button>
   </div>
 </div>
 
 <div class="screen hidden" id="screen-settings">
-  <div class="kicker">SYSTEMS / SETTINGS</div>
+  <div class="kicker">系统 / 设置</div>
   <div class="winTitle" style="font-size:clamp(26px,4vw,40px)">设置</div>
   <div class="settingsGrid">
-    <label class="setRow">GRAPHICS QUALITY
+    <label class="setRow">画质
       <select id="setQuality">
-        <option value="auto">AUTO</option>
-        <option value="low">LOW</option>
-        <option value="medium">MEDIUM</option>
-        <option value="high">HIGH</option>
-        <option value="ultra">ULTRA</option>
+        <option value="auto">自动</option>
+        <option value="low">低</option>
+        <option value="medium">中</option>
+        <option value="high">高</option>
+        <option value="ultra">极高</option>
       </select>
     </label>
-    <label class="setRow">MOUSE SENSITIVITY <span class="setVal" id="setSensVal">1.00</span>
+    <label class="setRow">鼠标灵敏度 <span class="setVal" id="setSensVal">1.00</span>
       <input type="range" id="setSens" min="0.2" max="3" step="0.05" value="1">
     </label>
-    <label class="setRow">INVERT Y
-      <select id="setInvert"><option value="0">OFF</option><option value="1">ON</option></select>
+    <label class="setRow">Y 轴反转
+      <select id="setInvert"><option value="0">关</option><option value="1">开</option></select>
     </label>
-    <label class="setRow">MASTER VOLUME <span class="setVal" id="setVolVal">80</span>
+    <label class="setRow">主音量 <span class="setVal" id="setVolVal">80</span>
       <input type="range" id="setVol" min="0" max="100" step="1" value="80">
     </label>
-    <label class="setRow">FIELD OF VIEW <span class="setVal" id="setFovVal">74</span>
+    <label class="setRow">视野 <span class="setVal" id="setFovVal">74</span>
       <input type="range" id="setFov" min="60" max="95" step="1" value="74">
     </label>
-    <label class="setRow">DISPLAY
-      <button class="ghost" id="btnFullscreen" style="margin:0;padding:10px 12px">ENTER FULLSCREEN</button>
+    <label class="setRow">显示
+      <button class="ghost" id="btnFullscreen" style="margin:0;padding:10px 12px">进入全屏</button>
     </label>
   </div>
   <div class="btnRow">
-    <button class="cta" id="btnSettingsBack">BACK · 返回</button>
+    <button class="cta" id="btnSettingsBack">返回</button>
   </div>
 </div>
 
 <div class="screen hidden" id="screen-controls">
-  <div class="kicker">FIELD MANUAL / CONTROLS</div>
+  <div class="kicker">战地手册 / 操作</div>
   <div class="winTitle" style="font-size:clamp(26px,4vw,40px)">控制说明</div>
   <div class="controlsList">
-    <div><b>WASD</b>移动</div><div><b>MOUSE</b>视角</div>
-    <div><b>LMB</b>开火</div><div><b>RMB</b>瞄准 / ADS</div>
+    <div><b>WASD</b>移动</div><div><b>鼠标</b>视角</div>
+    <div><b>左键</b>开火</div><div><b>右键</b>瞄准</div>
     <div><b>R</b>换弹</div><div><b>E</b>搜刮 / 长按切断</div>
-    <div><b>SPACE</b>跳跃</div><div><b>SHIFT</b>冲刺</div>
-    <div><b>C / CTRL</b>蹲下</div><div><b>F / V</b>近战</div>
+    <div><b>空格</b>跳跃</div><div><b>Shift</b>冲刺</div>
+    <div><b>C / Ctrl</b>蹲下</div><div><b>F / V</b>近战</div>
     <div><b>B</b>攀爬集装箱</div><div><b>ESC / P</b>暂停</div>
-    <div><b>TOUCH</b>左半屏移动 · 右半屏视角</div><div><b>GAMEPAD</b>RT 开火 · LT 瞄准 · A 跳 · B 蹲 · X 换弹 · Y 切断</div>
+    <div><b>触屏</b>左半屏移动 · 右半屏视角</div><div><b>手柄</b>RT 开火 · LT 瞄准 · A 跳 · B 蹲 · X 换弹 · Y 切断</div>
   </div>
   <div class="btnRow">
-    <button class="cta" id="btnControlsBack">BACK · 返回</button>
+    <button class="cta" id="btnControlsBack">返回</button>
   </div>
 </div>
 
 <div class="screen hidden" id="screen-dead">
-  <div class="kicker">SIGNAL LOST</div>
+  <div class="kicker">信号丢失</div>
   <div class="deadTitle">信号中断</div>
   <p class="desc" id="deadTip">你被击倒了。突破小组不会等你。</p>
   <div class="stats">
@@ -489,14 +488,14 @@ h1{color:var(--bone);text-shadow:0 0 56px rgba(255,179,71,.16);font-family:"Big 
     <div class="stat"><b id="deadTime">0:00</b><span>存活时间</span></div>
     <div class="stat"><b id="deadRetries">0</b><span>重试</span></div>
   </div>
-  <button class="cta" id="btnRespawn">RETRY · 重新部署</button>
+  <button class="cta" id="btnRespawn">重新部署</button>
 </div>
 
 <div class="screen hidden" id="screen-win">
-  <div class="kicker">EXFIL COMPLETE</div>
+  <div class="kicker">撤离完成</div>
   <div class="winTitle">撤离成功</div>
-  <div class="rateSub">评级 // RATING</div>
-  <div class="rate" id="winRating">Surgical</div>
+  <div class="rateSub">评级</div>
+  <div class="rate" id="winRating">精准</div>
   <div class="rateSub">得分 <span id="winPoints" style="color:#eef6fa">5 / 5</span></div>
   <div class="stats">
     <div class="stat"><b id="winTime">0:00</b><span>用时</span></div>
@@ -506,7 +505,7 @@ h1{color:var(--bone);text-shadow:0 0 56px rgba(255,179,71,.16);font-family:"Big 
     <div class="stat"><b id="winRetries">0</b><span>重试</span></div>
   </div>
   <div class="btnRow">
-    <button class="cta" id="btnAgain">REDEPLOY · 再来一次</button>
+    <button class="cta" id="btnAgain">再来一次</button>
   </div>
 </div>
 
@@ -1034,12 +1033,12 @@ function texSign(text, sub, color = '#ffb454') {
   g.fillStyle = '#14181b'; g.fillRect(0, 0, W, H);
   g.strokeStyle = 'rgba(255,255,255,0.16)'; g.lineWidth = 4; g.strokeRect(6, 6, W - 12, H - 12);
   g.fillStyle = color;
-  g.font = 'bold 76px "Bahnschrift","Arial Narrow",Impact,sans-serif';
+  g.font = 'bold 64px "Microsoft YaHei","Noto Sans SC","Bahnschrift",sans-serif';
   g.textAlign = 'center'; g.textBaseline = 'middle';
   g.fillText(text, W / 2, H / 2 - 12);
   if (sub) {
     g.fillStyle = 'rgba(220,228,232,0.72)';
-    g.font = '26px "Bahnschrift","Arial Narrow",sans-serif';
+    g.font = '22px "Microsoft YaHei","Noto Sans SC","Bahnschrift",sans-serif';
     g.fillText(sub, W / 2, H / 2 + 46);
   }
   for (let i = 0; i < 90; i++) {
@@ -1454,8 +1453,8 @@ shedGlow.scale.set(9, 9, 1); shedGlow.position.set(40, 7.4, -36); scene.add(shed
 
 /* 仓库标牌 */
 const signMat = new THREE.MeshStandardMaterial({
-  map: texSign('RUSTTIDE', 'WAREHOUSE 04 · BERTH 4', '#ffb454'),
-  emissive: 0xffb454, emissiveIntensity: 0.55, emissiveMap: texSign('RUSTTIDE', 'WAREHOUSE 04 · BERTH 4', '#ffb454'),
+  map: texSign('锈潮仓库', '零四号库 · 四号泊位', '#ffb454'),
+  emissive: 0xffb454, emissiveIntensity: 0.55, emissiveMap: texSign('锈潮仓库', '零四号库 · 四号泊位', '#ffb454'),
   roughness: 0.6, metalness: 0.3
 });
 const sign = new THREE.Mesh(new THREE.PlaneGeometry(14, 4.4), signMat);
@@ -1670,19 +1669,109 @@ for (const sx of [-4.4, 4.4]) {
   rail.position.set(sx, 0.52, 78); rail.castShadow = true; scene.add(rail);
   addSolid(sx, 0, 78, 0.16, 1.05, 24);
 }
-/* 撤离艇 */
+/* 撤离艇：带尖艏、驾驶舱与舷灯的港务巡逻艇 */
 const boat = new THREE.Group();
-const hull = new THREE.Mesh(new THREE.BoxGeometry(6.2, 1.6, 11), new THREE.MeshStandardMaterial({ color: 0x2f3a3c, roughness: 0.55, metalness: 0.45 }));
-hull.position.y = 0.3; hull.castShadow = true; boat.add(hull);
-const bow = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 3.1, 5, 4, 1), new THREE.MeshStandardMaterial({ color: 0x37474a, roughness: 0.5, metalness: 0.45 }));
-bow.rotation.x = Math.PI / 2; bow.rotation.y = Math.PI / 4; bow.position.set(0, 0.3, -7.6); bow.scale.set(1, 1, 0.55); boat.add(bow);
-const cabin = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.0, 3.6), new THREE.MeshStandardMaterial({ color: 0x3a4a4c, roughness: 0.6, metalness: 0.3, emissive: 0x203a30, emissiveIntensity: 0.6 }));
-cabin.position.set(0, 1.9, 1.6); cabin.castShadow = true; boat.add(cabin);
-const boatLight = new THREE.PointLight(0x6fffc0, 220, 26, 2);
-boatLight.position.set(0, 3.4, 1.6); boat.add(boatLight);
-const boatGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: texGlow('rgba(120,255,190,0.9)'), color: 0x8fffc8, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0.75 }));
-boatGlow.scale.set(6, 6, 1); boatGlow.position.set(0, 3.2, 1.6); boat.add(boatGlow);
-boat.position.set(0, -0.35, 92);
+const boatHullMat = new THREE.MeshStandardMaterial({ color: 0xc7cfc9, roughness: 0.55, metalness: 0.22, side: THREE.DoubleSide });
+const boatHullDarkMat = new THREE.MeshStandardMaterial({ color: 0x243740, roughness: 0.62, metalness: 0.28, side: THREE.DoubleSide });
+const boatDeckMat = new THREE.MeshStandardMaterial({ color: 0x3f5052, roughness: 0.7, metalness: 0.3 });
+const boatCabinMat = new THREE.MeshStandardMaterial({ color: 0x2d4144, roughness: 0.6, metalness: 0.28, emissive: 0x142824, emissiveIntensity: 0.3 });
+const boatGlassMat = new THREE.MeshStandardMaterial({ color: 0x0e2428, roughness: 0.28, metalness: 0.55, emissive: 0x0b2e2c, emissiveIntensity: 0.55 });
+const boatTrimMat = new THREE.MeshStandardMaterial({ color: 0xb56632, roughness: 0.6, metalness: 0.35 });
+const boatWhiteMat = new THREE.MeshStandardMaterial({ color: 0xd8d2c2, roughness: 0.55, metalness: 0.25 });
+
+/* 自定义 V 型艇体：尖艏、舷弧与折角线，避免平板箱形 */
+const hullRings = [
+  { w: 0.05, deck: 1.56, chine: 0.82, keel: 0.55, zd: -6.10, zc: -6.50, zk: -6.88 },
+  { w: 0.55, deck: 1.55, chine: 0.65, keel: 0.38, zd: -5.80, zc: -6.02, zk: -6.34 },
+  { w: 1.15, deck: 1.52, chine: 0.48, keel: 0.18, zd: -4.80, zc: -5.02, zk: -5.34 },
+  { w: 1.85, deck: 1.45, chine: 0.40, keel: 0.06, zd: -3.10, zc: -3.22, zk: -3.42 },
+  { w: 2.50, deck: 1.37, chine: 0.36, keel: 0.00, zd: -0.70, zc: -0.70, zk: -0.70 },
+  { w: 2.55, deck: 1.34, chine: 0.35, keel: 0.00, zd: 2.40, zc: 2.40, zk: 2.40 },
+  { w: 2.40, deck: 1.38, chine: 0.40, keel: 0.04, zd: 5.35, zc: 5.35, zk: 5.35 }
+];
+const hullPos = [], upperIdx = [], lowerIdx = [];
+for (const r of hullRings) {
+  hullPos.push(-r.w, r.deck, r.zd, -r.w * 0.97, r.chine, r.zc, 0, r.keel, r.zk,
+               r.w * 0.97, r.chine, r.zc, r.w, r.deck, r.zd);
+}
+for (let i = 0; i < hullRings.length - 1; i++) {
+  const a = i * 5, b = (i + 1) * 5;
+  /* 甲板面与白色舷侧 */
+  upperIdx.push(a, a + 4, b, a + 4, b + 4, b);
+  upperIdx.push(a, b, a + 1, a + 1, b, b + 1);
+  upperIdx.push(a + 3, b + 3, a + 4, a + 4, b + 3, b + 4);
+  /* 折角线以下的深色艇底 */
+  lowerIdx.push(a + 1, b + 1, a + 2, a + 2, b + 1, b + 2);
+  lowerIdx.push(a + 2, b + 2, a + 3, a + 3, b + 2, b + 3);
+}
+/* 艉板与艏柱封口 */
+const last = (hullRings.length - 1) * 5;
+const capIdx = [last + 4, last, last + 1, last + 4, last + 1, last + 2, last + 4, last + 2, last + 3,
+                4, 0, 1, 4, 1, 2, 4, 2, 3];
+const hullIdx = upperIdx.concat(lowerIdx, capIdx);
+const hullGeo = new THREE.BufferGeometry();
+hullGeo.setAttribute('position', new THREE.Float32BufferAttribute(hullPos, 3));
+hullGeo.setIndex(hullIdx);
+hullGeo.addGroup(0, upperIdx.length, 0);
+hullGeo.addGroup(upperIdx.length, lowerIdx.length, 1);
+hullGeo.addGroup(upperIdx.length + lowerIdx.length, capIdx.length, 0);
+hullGeo.computeVertexNormals();
+const hull = new THREE.Mesh(hullGeo, [boatHullMat, boatHullDarkMat]);
+hull.castShadow = true; hull.receiveShadow = true; boat.add(hull);
+
+/* 舷墙、橙色识别带与细栏杆 */
+for (const sx of [-2.42, 2.42]) {
+  const gunwale = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.30, 5.4), boatDeckMat);
+  gunwale.position.set(sx, 1.51, 1.0); gunwale.castShadow = true; boat.add(gunwale);
+  const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.15, 5.0), boatTrimMat);
+  stripe.position.set(sx * 1.015, 1.08, 1.05); boat.add(stripe);
+  const rubRail = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.08, 5.4), boatWhiteMat);
+  rubRail.position.set(sx * 1.02, 1.34, 1.0); boat.add(rubRail);
+  const rail = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 4.8), boatDeckMat);
+  rail.position.set(sx * 0.88, 2.0, 1.2); boat.add(rail);
+  for (const rz of [-1.2, 0.4, 2.0, 3.6]) {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.64, 6), boatDeckMat);
+    post.position.set(sx * 0.88, 1.68, rz); boat.add(post);
+  }
+}
+
+/* 驾驶舱、挡风玻璃与侧窗 */
+const cabin = new THREE.Mesh(new THREE.BoxGeometry(3.0, 1.5, 3.0), boatCabinMat);
+cabin.position.set(0, 2.10, 1.6); cabin.castShadow = true; boat.add(cabin);
+const cabinRoof = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.12, 3.2), boatDeckMat);
+cabinRoof.position.set(0, 2.91, 1.6); boat.add(cabinRoof);
+const windshield = new THREE.Mesh(new THREE.BoxGeometry(2.65, 0.82, 0.06), boatGlassMat);
+windshield.position.set(0, 2.27, 0.08); boat.add(windshield);
+for (const sx of [-1.51, 1.51]) {
+  const sideWin = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.55, 1.35), boatGlassMat);
+  sideWin.position.set(sx, 2.30, 1.6); boat.add(sideWin);
+}
+/* 驾驶台与座椅 */
+const helm = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.22, 0.65), boatDeckMat);
+helm.position.set(0, 1.55, -0.2); boat.add(helm);
+for (const sx of [-0.72, 0.72]) {
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 0.55), boatCabinMat);
+  seat.position.set(sx, 1.62, 1.1); boat.add(seat);
+}
+/* 艉部双机与护舷 */
+for (const sx of [-0.95, 0.95]) {
+  const engine = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.8, 0.6), boatTrimMat);
+  engine.position.set(sx, 1.00, 5.55); engine.castShadow = true; boat.add(engine);
+}
+for (const sx of [-2.52, 2.52]) {
+  const fender = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 1.2, 8), boatDeckMat);
+  fender.rotation.z = Math.PI / 2; fender.position.set(sx, 1.42, 2.4); boat.add(fender);
+}
+/* 桅杆与绿色航行灯 */
+const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.07, 2.1, 8), boatDeckMat);
+mast.position.set(0, 3.78, 2.7); boat.add(mast);
+const navLight = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), new THREE.MeshBasicMaterial({ color: 0x35ff8a }));
+navLight.position.set(0, 4.88, 2.7); boat.add(navLight);
+const boatLight = new THREE.PointLight(0x52ff9a, 70, 16, 2);
+boatLight.position.set(0, 4.78, 2.7); boat.add(boatLight);
+const boatGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: texGlow('rgba(70,255,150,0.9)'), color: 0x45ff95, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0.52 }));
+boatGlow.scale.set(2.4, 2.4, 1); boatGlow.position.set(0, 4.88, 2.7); boat.add(boatGlow);
+boat.position.set(0, -0.35, 97.5);
 scene.add(boat);
 const dockLight = new THREE.PointLight(0xffb877, 320, 30, 2);
 dockLight.position.set(0, 4.2, 76);
@@ -1769,9 +1858,9 @@ function addSign(text, sub, x, y, z, ry, w = 10, h = 3.2, color = '#ffb454') {
   m.position.set(x, y, z); m.rotation.y = ry;
   scene.add(m);
 }
-addSign('BERTH 04', 'SALTLINE PORT AUTHORITY', -46, 8.4, -21.6, 0, 16, 4.6, '#7fe6ff');
-addSign('YARD A', 'KEEP CLEAR', -70, 7.2, -30, Math.PI / 2, 12, 3.6);
-addSign('QUAY C', 'NO ENTRY', -18, 5.4, 62, 0, 10, 3.0, '#ff6a5a');
+addSign('四号泊位', '锈潮港务局', -46, 8.4, -21.6, 0, 16, 4.6, '#7fe6ff');
+addSign('A区堆场', '禁止停留', -70, 7.2, -30, Math.PI / 2, 12, 3.6);
+addSign('C号码头', '禁止入内', -18, 5.4, 62, 0, 10, 3.0, '#ff6a5a');
 
 'use strict';
 /* =====================================================================
@@ -1938,7 +2027,7 @@ function updatePlayer(dt) {
   P.meleeT = Math.max(0, P.meleeT - dt);
 
   /* 相机 */
-  const bobAmp = P.ads ? 0.003 : (P.sprint ? 0.022 : 0.012);
+  const bobAmp = P.ads ? 0.002 : (P.sprint ? 0.016 : 0.008);
   const bob = Math.sin(P.bobT) * bobAmp * clamp(P.speedNow / 5, 0, 1);
   const bob2 = Math.abs(Math.cos(P.bobT)) * bobAmp * 0.35 * clamp(P.speedNow / 5, 0, 1);
   const eye = P.crouch ? CONFIG.player.crouchEye : P.eyeH;
@@ -2207,8 +2296,8 @@ function updateWeapon(dt) {
   const t = Game.time;
   swayT += dt;
   const speedF = clamp(P.speedNow / 5, 0, 1);
-  const bobX = Math.sin(P.bobT * 0.5) * 0.012 * speedF;
-  const bobY = Math.abs(Math.cos(P.bobT * 0.5)) * 0.010 * speedF;
+  const bobX = Math.sin(P.bobT * 0.5) * 0.006 * speedF;
+  const bobY = Math.abs(Math.cos(P.bobT * 0.5)) * 0.006 * speedF;
 
   const adsK = P.adsT;
   const px = lerp(GUN_HIP.x, GUN_ADS.x, adsK) + bobX * (1 - adsK) + gunSwayX;
@@ -2254,19 +2343,15 @@ function I_strafe() {
 
 /* 射击 */
 const _dir = new THREE.Vector3(), _rt = new THREE.Vector3(), _up = new THREE.Vector3();
-const _o = new THREE.Vector3(), _mzl = new THREE.Vector3(), _vmMzl = new THREE.Vector3();
+const _o = new THREE.Vector3(), _vmMzl = new THREE.Vector3();
 
 /* 把 VM 场景中的枪口位置投影到主相机视角：先经 vmCamera 得到 NDC，再按主相机 FOV/方位反推到前方 d 米处 */
-function muzzleToMain(fwd, right, up) {
+function muzzleToMain() {
+  gun.updateWorldMatrix(true, false);
   muzzleTip.getWorldPosition(_vmMzl);
-  _vmMzl.project(vmCamera);
-  const tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
-  const d = 0.48;
-  _mzl.copy(camera.position)
-    .addScaledVector(fwd, d)
-    .addScaledVector(right, _vmMzl.x * tanHalf * camera.aspect * d)
-    .addScaledVector(up, _vmMzl.y * tanHalf * d);
-  return _mzl;
+  /* VM 场景的坐标就是相机局部坐标，直接套主相机世界矩阵，避免投影近似和横向抖动 */
+  _vmMzl.applyMatrix4(camera.matrixWorld);
+  return _vmMzl;
 }
 
 function currentSpread() {
@@ -2294,6 +2379,7 @@ function shoot() {
   P.recoilP = (P.recoilP || 0) + (P.ads ? 0.0075 : 0.0125);
   P.recoilY = (P.recoilY || 0) + rand(-0.005, 0.005);
 
+  camera.updateMatrixWorld();
   camera.getWorldDirection(_dir);
   _rt.set(-_dir.z, 0, _dir.x);
   if (_rt.lengthSq() < 1e-5) _rt.set(1, 0, 0);
@@ -2307,7 +2393,7 @@ function shoot() {
   const hitPoint = _o.clone().addScaledVector(_dir, res.t);
 
   /* 枪口起点：把 VM 场景里的枪口投影到主相机视角（枪在独立 VM 场景，不能直接取其世界坐标） */
-  spawnTracer(muzzleToMain(_dir, _rt, _up), hitPoint.clone());
+  spawnTracer(muzzleToMain(), hitPoint.clone());
 
   if (res.enemy) {
     const dmg = res.head ? CONFIG.weapon.damage * CONFIG.weapon.headMul : CONFIG.weapon.damage;
@@ -3050,29 +3136,21 @@ function updateFX(dt) {
   updateParticles(dt);
 }
 
-/* 曳光弹：双层发光圆柱（亮核心 + 暖色光晕），比 1px 线更清晰 */
-const tracerCoreGeo = new THREE.CylinderGeometry(0.0045, 0.0045, 1, 6, 1, true);
-const tracerGlowGeo = new THREE.CylinderGeometry(0.011, 0.011, 1, 8, 1, true);
-const _cylUp = new THREE.Vector3(0, 1, 0);
+/* 曳光弹：细直线，从枪口连到命中点 */
 const tracers = [];
 function spawnTracer(a, b) {
-  const dir = b.clone().sub(a);
-  const len = dir.length();
-  if (len < 0.001) return;
-  dir.normalize();
-  const q = new THREE.Quaternion().setFromUnitVectors(_cylUp, dir);
-  const core = new THREE.Mesh(tracerCoreGeo, new THREE.MeshBasicMaterial({
-    color: 0xfff3d6, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false
+  const geo = new THREE.BufferGeometry().setFromPoints([a.clone(), b.clone()]);
+  const core = new THREE.Line(geo, new THREE.LineBasicMaterial({
+    color: 0xfff1c8, transparent: true, opacity: 0.95,
+    blending: THREE.AdditiveBlending, depthWrite: false, depthTest: true
   }));
-  const glow = new THREE.Mesh(tracerGlowGeo, new THREE.MeshBasicMaterial({
-    color: 0xffb45e, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false
+  const glow = new THREE.Line(geo, new THREE.LineBasicMaterial({
+    color: 0xff9f45, transparent: true, opacity: 0.38,
+    blending: THREE.AdditiveBlending, depthWrite: false, depthTest: true
   }));
-  const mid = a.clone().addScaledVector(dir, len / 2);
-  core.position.copy(mid); glow.position.copy(mid);
-  core.quaternion.copy(q); glow.quaternion.copy(q);
-  core.scale.y = len; glow.scale.y = len;
-  scene.add(core); scene.add(glow);
-  tracers.push({ core, glow, a: a.clone(), b: b.clone(), t: 0.13, life: 0.13 });
+  core.renderOrder = 3; glow.renderOrder = 2;
+  scene.add(glow); scene.add(core);
+  tracers.push({ core, glow, geo, t: 0.12, life: 0.12 });
 }
 function updateTracers(dt) {
   for (let i = tracers.length - 1; i >= 0; i--) {
@@ -3080,10 +3158,10 @@ function updateTracers(dt) {
     t.t -= dt;
     const k = Math.max(0, t.t / t.life);
     t.core.material.opacity = 0.95 * k;
-    t.glow.material.opacity = 0.35 * k;
+    t.glow.material.opacity = 0.38 * k;
     if (t.t <= 0) {
       scene.remove(t.core); scene.remove(t.glow);
-      t.core.material.dispose(); t.glow.material.dispose();
+      t.core.material.dispose(); t.glow.material.dispose(); t.geo.dispose();
       tracers.splice(i, 1);
     }
   }
@@ -3388,7 +3466,7 @@ function killFeed(e, head) {
   const feed = $('#killfeed');
   if (!feed) return;
   const row = document.createElement('div');
-  row.innerHTML = '<b>' + (head ? 'HEADSHOT' : 'KILL') + '</b> · ' + (e.type === 'drone' ? 'GULL' : 'HOUND');
+  row.innerHTML = '<b>' + (head ? '爆头' : '击毁') + '</b> · ' + (e.type === 'drone' ? '鸥式无人机' : '猎犬');
   feed.appendChild(row);
   setTimeout(() => row.remove(), 3300);
 }
@@ -3412,23 +3490,23 @@ function refreshHUD() {
   $('#ammoText').textContent = P.ammo;
   $('#reserveText').textContent = P.reserve;
   $('#weaponName').textContent = CONFIG.weapon.name + ' // 全自动';
-  $('#weaponState').textContent = P.reloading > 0 ? 'RELOADING' : (P.ammo === 0 ? 'EMPTY' : (P.ads ? 'ADS' : ''));
+  $('#weaponState').textContent = P.reloading > 0 ? '换弹中' : (P.ammo === 0 ? '空仓' : (P.ads ? '瞄准' : ''));
   const on = (id, ok, txt) => {
     const el = $(id);
     if (!el) return;
     el.classList.toggle('done', ok);
     el.querySelector('.obj-state').textContent = txt;
   };
-  for (const r of World.relays) on('#obj-' + r.id, r.destroyed, r.destroyed ? 'OFFLINE' : 'ONLINE');
+  for (const r of World.relays) on('#obj-' + r.id, r.destroyed, r.destroyed ? '离线' : '在线');
   const ready = Game.relaysDown >= 3;
-  on('#obj-EXFIL', ready, ready ? 'READY' : 'LOCKED');
+  on('#obj-EXFIL', ready, ready ? '已开启' : '未开启');
   const lootN = (World.loot || []).filter(l => l.looted).length;
   const lootEl = $('#obj-LOOT');
   if (lootEl) lootEl.textContent = '补给点 · ' + lootN + ' / 3（可选）';
   const objText = $('#objectiveText');
   if (objText) {
-    objText.textContent = ready ? 'GET TO THE BOAT · 前往撤离点'
-      : (Game.relaysDown === 2 ? 'CUT THE LAST RELAY · 切断最后一座' : 'CUT THE THREE UPLINKS · 切断三座中继');
+    objText.textContent = ready ? '前往撤离点'
+      : (Game.relaysDown === 2 ? '切断最后一座中继' : '切断三座上行中继');
   }
   const pips = $$('#relayPips i');
   pips.forEach((el, i) => el.classList.toggle('on', i < Game.relaysDown));
@@ -3461,7 +3539,7 @@ const compassTicks = [];
 function buildCompass() {
   const tape = $('#compassTape');
   const strip = $('#compassStrip');
-  const CARD = { 0: 'N', 45: 'NE', 90: 'E', 135: 'SE', 180: 'S', 225: 'SW', 270: 'W', 315: 'NW' };
+  const CARD = { 0: '北', 45: '东北', 90: '东', 135: '东南', 180: '南', 225: '西南', 270: '西', 315: '西北' };
   for (let deg = 0; deg < 360; deg += 5) {
     const tick = document.createElement('div');
     tick.className = 'ctick' + (deg % 45 === 0 ? ' major' : (deg % 15 === 0 ? ' mid' : ''));
@@ -3542,7 +3620,7 @@ const RELAY_MSG = [
 
 function aliveCount() { return enemies.filter(e => !e.dead).length; }
 
-const DIR8 = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+const DIR8 = ['北', '东北', '东', '东南', '南', '西南', '西', '西北'];
 function announceContact(x, z) {
   const dx = x - Player.pos.x, dz = z - Player.pos.z;
   const ang = Math.atan2(-dx, -dz);
@@ -3551,7 +3629,7 @@ function announceContact(x, z) {
   Game.contactT = 1.6;
   Game.lastContactDir = DIR8[idx];
   const el = $('#contactWarn');
-  if (el) { el.textContent = 'CONTACT — ' + DIR8[idx]; el.classList.add('show'); }
+  if (el) { el.textContent = '接敌 — ' + DIR8[idx]; el.classList.add('show'); }
 }
 
 function spawnWave(n, type, stagger = true) {
@@ -3706,7 +3784,7 @@ function rating() {
   const acc = Player.shots ? Player.hits / Player.shots : 0;
   if (acc >= 0.5) pts += 2; else if (acc >= 0.3) pts += 1;
   if (Game.retries === 0) pts += 1;
-  const names = ['Messy', 'Loud', 'Steady', 'Clean', 'Sharp', 'Surgical'];
+  const names = ['混乱', '喧嚣', '稳健', '利落', '锐利', '精准'];
   return { pts, name: names[clamp(pts, 0, 5)], acc, t };
 }
 function fmtTime(s) {
