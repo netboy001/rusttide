@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>锈潮 RUSTTIDE — 程序化单文件 FPS</title>
+<link rel="icon" href="data:,">
 <style>
 :root{
   --amber:#ffb454; --cyan:#6fe3ff; --red:#ff4d5e;
@@ -53,7 +54,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#04070a;color:var(--
 .obj-item.exfil .obj-mark{border-color:var(--amber);}
 .obj-item.exfil.done .obj-mark{background:var(--amber);border-color:var(--amber);}
 .obj-sec{margin-top:8px;padding-top:7px;border-top:1px solid rgba(255,255,255,.10);
-  font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:#6c7a84;}
+  font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:#a6b2b9;}
 
 #hpWrap{position:fixed;left:24px;bottom:24px;width:248px;}
 .hp-label{font-size:9px;letter-spacing:.26em;color:var(--dim);margin-bottom:5px;}
@@ -177,6 +178,127 @@ h1 em{font-style:normal;color:var(--amber);}
   text-shadow:0 0 40px rgba(255,77,94,.35);margin-bottom:8px;}
 .small{font-size:11px;letter-spacing:.14em;color:#6f7c86;margin-top:22px;line-height:1.9;}
 
+/* ================= RUSTTIDE v2 · 黎明港口重构 ================= */
+:root{
+  --amber:#ffb347; --cyan:#8d9aa3; --red:#ff5a40;
+  --ink:#e8e4da; --dim:rgba(232,228,218,.56);
+  --bone:#e8e4da; --signal:#ffb347; --rust:#d2622a; --steel:#8d9aa3; --alarm:#ff5a40;
+  --mono:"IBM Plex Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+}
+html,body{background:#0b0d0f;color:var(--bone);}
+#vig{background:radial-gradient(ellipse at center,transparent 46%,rgba(6,7,8,.62) 100%);}
+#scan{opacity:.018;}
+#hud{font-family:"Barlow Condensed","Bahnschrift","DIN Alternate",sans-serif;}
+.screen{background:radial-gradient(ellipse at 50% 34%,rgba(24,22,18,.60),rgba(7,8,9,.96) 74%);
+  backdrop-filter:blur(5px);}
+.kicker{color:var(--signal);font-family:var(--mono);}
+h1{color:var(--bone);text-shadow:0 0 56px rgba(255,179,71,.16);font-family:"Big Shoulders Display","Bahnschrift",sans-serif;}
+.en{color:var(--steel);}
+.desc{color:#bfc0b9;}
+.cta{background:var(--signal);color:#15110a;font-family:"Barlow Condensed",sans-serif;}
+.cta:hover{background:#ffc670;}
+.ghost{border-color:rgba(232,228,218,.30);color:var(--bone);}
+.ghost:hover{border-color:var(--signal);color:var(--signal);}
+.obj-head{color:var(--bone);border-bottom-color:rgba(255,179,71,.28);}
+.obj-item{color:var(--bone);}
+.obj-mark{border-color:var(--steel);}
+.obj-state{color:var(--steel);}
+#hpFill{background:linear-gradient(90deg,var(--alarm),var(--signal));}
+#weaponName{color:var(--steel);}
+#chDot{background:var(--signal);box-shadow:0 0 6px rgba(255,179,71,.9);}
+#promptLabel{background:rgba(11,13,15,.78);border-color:rgba(255,179,71,.32);color:var(--bone);}
+#promptBar{background:rgba(255,255,255,.14);}
+#promptFill{background:var(--signal);box-shadow:0 0 10px rgba(255,179,71,.9);}
+#subtitle{border-left-color:var(--signal);background:rgba(8,10,11,.66);}
+.rate{color:var(--signal);text-shadow:0 0 34px rgba(255,179,71,.4);}
+.winTitle,.deadTitle{font-family:"Big Shoulders Display","Bahnschrift",sans-serif;}
+
+/* 指南针带 */
+#compassWrap{top:14px;height:80px;width:min(560px,82vw);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent);}
+#compassTape{position:absolute;left:0;right:0;top:0;height:38px;overflow:hidden;}
+.ctick{position:absolute;top:0;width:1px;height:7px;background:rgba(232,228,218,.32);transform:translateX(-50%);}
+.ctick.major{height:12px;background:rgba(232,228,218,.65);}
+.ctick.mid{height:9px;background:rgba(232,228,218,.46);}
+.clabel{position:absolute;top:14px;font-family:var(--mono);font-size:9px;letter-spacing:.12em;
+  color:rgba(232,228,218,.62);transform:translateX(-50%);}
+.clabel.card{font-size:12px;font-weight:700;color:var(--bone);letter-spacing:.06em;}
+.clabel.num{font-size:8px;color:rgba(232,228,218,.42);}
+#compassDeg{position:absolute;left:50%;top:30px;transform:translateX(-50%);font-family:var(--mono);
+  font-size:9px;letter-spacing:.16em;color:var(--signal);opacity:.9;}
+#compassStrip{top:0;height:80px;}
+#compassCaret{height:13px;top:0;width:1px;background:var(--signal);box-shadow:0 0 10px rgba(255,179,71,.9);}
+.cm.dir{top:2px;font-family:var(--mono);}
+.cm.relay{top:44px;}
+.cm.exfil{top:61px;}
+.cm.relay b{color:var(--bone);border-color:rgba(255,179,71,.55);}
+.cm.exfil b{color:var(--signal);}
+.cm.exfil.ready b{color:#9fe6a0;}
+
+/* 目标 + 中继格 */
+#objective{top:88px;width:300px;}
+#objectiveText{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--signal);
+  margin:-2px 0 8px;line-height:1.5;text-transform:uppercase;}
+#relayPips{display:flex;gap:5px;margin:2px 0 10px;}
+#relayPips i{display:block;width:26px;height:4px;background:rgba(232,228,218,.16);border:1px solid rgba(232,228,218,.18);}
+#relayPips i.on{background:var(--signal);border-color:var(--signal);box-shadow:0 0 10px rgba(255,179,71,.5);}
+
+/* Vitals / ammo pips */
+#hpSegs{display:flex;gap:3px;margin-top:7px;}
+#hpSegs i{display:block;flex:1;height:5px;background:rgba(232,228,218,.13);border-top:1px solid rgba(232,228,218,.18);}
+#hpSegs i.on{background:linear-gradient(180deg,var(--signal),#d2622a);}
+#hpSegs i.low{background:var(--alarm);}
+#ammoPips{display:flex;gap:2px;justify-content:flex-end;margin-top:8px;height:7px;}
+#ammoPips i{width:3px;height:7px;background:var(--bone);opacity:.82;}
+#ammoPips i.off{background:rgba(232,228,218,.16);opacity:1;}
+#weaponState{font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:var(--steel);margin-top:5px;min-height:11px;}
+
+/* 命中标记变体 / 击杀提示 / 无线电 */
+#hitmarker.weak span{background:var(--signal);height:13px;box-shadow:0 0 9px rgba(255,179,71,.9);}
+#hitmarker.kill span{background:var(--alarm);height:14px;box-shadow:0 0 12px rgba(255,90,64,.95);}
+#killfeed{position:fixed;right:26px;bottom:158px;display:flex;flex-direction:column;align-items:flex-end;
+  gap:4px;font-family:var(--mono);font-size:10px;letter-spacing:.10em;color:var(--bone);pointer-events:none;}
+#killfeed div{background:rgba(11,13,15,.64);border-right:2px solid var(--signal);padding:3px 8px;
+  animation:kf 3.2s ease-out forwards;}
+#killfeed div b{color:var(--signal);font-weight:600;}
+@keyframes kf{0%{opacity:0;transform:translateX(10px);}12%{opacity:1;transform:none;}78%{opacity:1;}100%{opacity:0;}}
+#radio{position:fixed;left:50%;bottom:13vh;transform:translateX(-50%);max-width:min(780px,90vw);
+  display:flex;align-items:flex-start;gap:9px;background:rgba(8,10,11,.72);border-left:2px solid var(--steel);
+  padding:8px 14px;opacity:0;transition:opacity .18s;pointer-events:none;}
+#radio.show{opacity:1;}
+#radio b{font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--steel);white-space:nowrap;padding-top:2px;}
+#radioText{font-size:14px;line-height:1.5;color:var(--bone);letter-spacing:.03em;}
+#contactWarn{position:fixed;left:50%;top:78px;transform:translateX(-50%);font-family:var(--mono);
+  font-size:11px;letter-spacing:.18em;color:var(--signal);background:rgba(11,13,15,.7);
+  border:1px solid rgba(255,179,71,.32);padding:4px 10px;opacity:0;transition:opacity .18s;pointer-events:none;}
+#contactWarn.show{opacity:1;}
+#hud .obj-sec{color:var(--steel);}
+
+/* 设置 / 控制说明 */
+.settingsGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 26px;
+  max-width:620px;width:100%;margin:10px 0 26px;text-align:left;}
+.setRow{display:block;font-family:var(--mono);font-size:10px;
+  letter-spacing:.12em;color:var(--steel);}
+.setRow select,.setRow input[type=range]{width:100%;display:block;margin-top:7px;}
+.setRow select{background:rgba(255,255,255,.05);border:1px solid rgba(232,228,218,.22);color:var(--bone);
+  padding:7px 8px;font-family:var(--mono);font-size:11px;outline:none;}
+.setRow input[type=range]{-webkit-appearance:none;appearance:none;height:4px;background:rgba(232,228,218,.18);outline:none;}
+.setRow input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;background:var(--signal);border:0;transform:rotate(45deg);}
+.setVal{float:right;color:var(--bone);font-size:12px;}
+.controlsList{max-width:620px;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+  gap:7px 22px;text-align:left;font-size:12px;color:#bfc0b9;margin:8px 0 26px;}
+.controlsList b{font-family:var(--mono);color:var(--bone);font-size:10px;letter-spacing:.08em;margin-right:7px;}
+#btnFullscreen{margin-left:12px;}
+@media (max-width:640px){
+  #compassWrap{width:94vw;height:58px;}
+  #objective{width:232px;top:72px;}
+  #killfeed{right:12px;bottom:132px;}
+  #radio{bottom:14vh;max-width:92vw;}
+  #radioText{font-size:12px;}
+  .settingsGrid{grid-template-columns:1fr;max-height:52vh;overflow:auto;}
+}
+
 #loading{position:fixed;inset:0;background:#04070a;display:flex;flex-direction:column;
   align-items:center;justify-content:center;z-index:100;transition:opacity .55s;}
 #loading.gone{opacity:0;pointer-events:none;visibility:hidden;}
@@ -205,10 +327,12 @@ h1 em{font-style:normal;color:var(--amber);}
 <div id="scan"></div>
 
 <div id="hud">
-  <div id="compassWrap"><div id="compassStrip"></div><div id="compassCaret"></div></div>
+  <div id="compassWrap"><div id="compassTape"></div><div id="compassStrip"></div><div id="compassCaret"></div><div id="compassDeg">000</div></div>
 
   <div id="objective">
     <div class="obj-head">TASK // 切断中继</div>
+    <div id="objectiveText">CUT THE THREE UPLINKS</div>
+    <div id="relayPips"><i></i><i></i><i></i></div>
     <div class="obj-item" id="obj-A"><span class="obj-mark"></span><span class="obj-label">A · 堆场中继站</span><span class="obj-state">ONLINE</span></div>
     <div class="obj-item" id="obj-B"><span class="obj-mark"></span><span class="obj-label">B · 仓库中继站</span><span class="obj-state">ONLINE</span></div>
     <div class="obj-item" id="obj-C"><span class="obj-mark"></span><span class="obj-label">C · 码头中继站</span><span class="obj-state">ONLINE</span></div>
@@ -220,11 +344,14 @@ h1 em{font-style:normal;color:var(--amber);}
     <div class="hp-label">VITALS // 生命</div>
     <div id="hpBar"><div id="hpFill"></div></div>
     <div id="hpText">100</div>
+    <div id="hpSegs"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   </div>
 
   <div id="ammoWrap">
-    <div id="weaponName">KR-7 // 全自动</div>
-    <div id="ammoLine"><span id="ammoText">30</span><span id="ammoSep">/</span><span id="reserveText">120</span></div>
+    <div id="weaponName">PAC-9 // 全自动</div>
+    <div id="ammoLine"><span id="ammoText">30</span><span id="ammoSep">/</span><span id="reserveText">150</span></div>
+    <div id="ammoPips"></div>
+    <div id="weaponState"></div>
     <div id="reloadBar"><div id="reloadFill"></div></div>
   </div>
 
@@ -234,6 +361,9 @@ h1 em{font-style:normal;color:var(--amber);}
   </div>
 
   <div id="hitmarker"><span></span><span></span><span></span><span></span></div>
+  <div id="killfeed"></div>
+  <div id="contactWarn"></div>
+  <div id="radio"><b>CONTROL</b><span id="radioText"></span></div>
 
   <div id="prompt">
     <div id="promptLabel">按住 E 切断</div>
@@ -259,12 +389,13 @@ h1 em{font-style:normal;color:var(--amber);}
 </div>
 
 <div class="screen" id="screen-title">
-  <div class="kicker">PORT AUTHORITY BREACH UNIT &nbsp;//&nbsp; 05:42</div>
+  <div class="kicker">B4 &nbsp;//&nbsp; PORT AUTHORITY BREACH UNIT &nbsp;//&nbsp; 05:42</div>
   <h1>锈<em>潮</em></h1>
-  <div class="en">R U S T T I D E</div>
+  <div class="en">r u s t t i d e &nbsp; · &nbsp; BERTH 4</div>
   <p class="desc">
-    盐线港 4 号泊位的安防网络已经失控。三处应急补给散落在堆场、中心场与码头前沿，撤离艇需要它们才能启航。<br>
-    回收全部补给，从南端码头离开。切断上行中继站会让敌人更疯狂，也可以选择绕开。
+    The port’s security net has gone feral. Cut its three uplinks. Reach the boat.<br>
+    港口安防网络已经失控。切断堆场、仓库与码头的三座上行中继站，然后在南端码头登艇撤离。<br>
+    <span style="color:#8d9aa3;font-size:12px">每切断一座，敌人都会更疯狂。补给点可选，撤离门禁只认三座中继站。</span>
   </p>
   <div class="ctl">
     <div><b>WASD</b>移动</div>
@@ -278,24 +409,76 @@ h1 em{font-style:normal;color:var(--amber);}
     <div><b>F / V</b>近战</div>
     <div><b>按 E</b>搜刮补给</div>
     <div><b>长按 E</b>切断中继站</div>
-    <div><b>ESC</b>暂停 / 灵敏度</div>
+    <div><b>ESC</b>暂停 / 设置</div>
   </div>
-  <button class="cta" id="btnStart">进入码头</button>
-  <div class="small">点击开始后将锁定鼠标并开启声音 · 浏览器无法锁定时可按住鼠标拖动转向</div>
+  <div class="btnRow">
+    <button class="cta" id="btnStart">DEPLOY · 进入码头</button>
+    <button class="ghost" id="btnTitleSettings">SETTINGS</button>
+    <button class="ghost" id="btnTitleControls">CONTROLS</button>
+  </div>
+  <div class="small">Every surface, machine and sound is generated in your browser. Nothing is downloaded.<br>点击开始后将锁定鼠标并开启声音 · 浏览器无法锁定时可按住鼠标拖动转向</div>
 </div>
 
 <div class="screen hidden" id="screen-pause">
-  <div class="kicker">SIGNAL HELD</div>
-  <div class="winTitle">已暂停</div>
+  <div class="kicker">OPERATION ON HOLD</div>
+  <div class="winTitle">Paused · 已暂停</div>
   <p class="desc" style="margin-bottom:24px;">行动暂停。按 ESC 或点击继续。</p>
-  <div class="sensBox">
-    <div class="sensTop"><span>鼠标灵敏度</span><b id="sensVal">0.35</b></div>
-    <input type="range" id="sensRange" min="0" max="1" step="0.01" value="0.35">
-    <div class="sensScale"><span>0</span><span>0.5</span><span>1</span></div>
+  <div class="btnRow">
+    <button class="cta" id="btnResume">RESUME · 继续</button>
+    <button class="ghost" id="btnPauseSettings">SETTINGS</button>
+    <button class="ghost" id="btnPauseControls">CONTROLS</button>
+    <button class="ghost" id="btnRestart">RESTART</button>
+  </div>
+</div>
+
+<div class="screen hidden" id="screen-settings">
+  <div class="kicker">SYSTEMS / SETTINGS</div>
+  <div class="winTitle" style="font-size:clamp(26px,4vw,40px)">设置</div>
+  <div class="settingsGrid">
+    <label class="setRow">GRAPHICS QUALITY
+      <select id="setQuality">
+        <option value="auto">AUTO</option>
+        <option value="low">LOW</option>
+        <option value="medium">MEDIUM</option>
+        <option value="high">HIGH</option>
+        <option value="ultra">ULTRA</option>
+      </select>
+    </label>
+    <label class="setRow">MOUSE SENSITIVITY <span class="setVal" id="setSensVal">1.00</span>
+      <input type="range" id="setSens" min="0.2" max="3" step="0.05" value="1">
+    </label>
+    <label class="setRow">INVERT Y
+      <select id="setInvert"><option value="0">OFF</option><option value="1">ON</option></select>
+    </label>
+    <label class="setRow">MASTER VOLUME <span class="setVal" id="setVolVal">80</span>
+      <input type="range" id="setVol" min="0" max="100" step="1" value="80">
+    </label>
+    <label class="setRow">FIELD OF VIEW <span class="setVal" id="setFovVal">74</span>
+      <input type="range" id="setFov" min="60" max="95" step="1" value="74">
+    </label>
+    <label class="setRow">DISPLAY
+      <button class="ghost" id="btnFullscreen" style="margin:0;padding:10px 12px">ENTER FULLSCREEN</button>
+    </label>
   </div>
   <div class="btnRow">
-    <button class="cta" id="btnResume">继续行动</button>
-    <button class="ghost" id="btnRestart">重新开始</button>
+    <button class="cta" id="btnSettingsBack">BACK · 返回</button>
+  </div>
+</div>
+
+<div class="screen hidden" id="screen-controls">
+  <div class="kicker">FIELD MANUAL / CONTROLS</div>
+  <div class="winTitle" style="font-size:clamp(26px,4vw,40px)">控制说明</div>
+  <div class="controlsList">
+    <div><b>WASD</b>移动</div><div><b>MOUSE</b>视角</div>
+    <div><b>LMB</b>开火</div><div><b>RMB</b>瞄准 / ADS</div>
+    <div><b>R</b>换弹</div><div><b>E</b>搜刮 / 长按切断</div>
+    <div><b>SPACE</b>跳跃</div><div><b>SHIFT</b>冲刺</div>
+    <div><b>C / CTRL</b>蹲下</div><div><b>F / V</b>近战</div>
+    <div><b>B</b>攀爬集装箱</div><div><b>ESC / P</b>暂停</div>
+    <div><b>TOUCH</b>左半屏移动 · 右半屏视角</div><div><b>GAMEPAD</b>RT 开火 · LT 瞄准 · A 跳 · B 蹲 · X 换弹 · Y 切断</div>
+  </div>
+  <div class="btnRow">
+    <button class="cta" id="btnControlsBack">BACK · 返回</button>
   </div>
 </div>
 
@@ -306,9 +489,10 @@ h1 em{font-style:normal;color:var(--amber);}
   <div class="stats">
     <div class="stat"><b id="deadKills">0</b><span>击毁</span></div>
     <div class="stat"><b id="deadRelays">0</b><span>中继站</span></div>
-    <div class="stat"><b id="deadTime">0:00</b><span>用时</span></div>
+    <div class="stat"><b id="deadTime">0:00</b><span>存活时间</span></div>
+    <div class="stat"><b id="deadRetries">0</b><span>重试</span></div>
   </div>
-  <button class="cta" id="btnRespawn">重新部署</button>
+  <button class="cta" id="btnRespawn">RETRY · 重新部署</button>
 </div>
 
 <div class="screen hidden" id="screen-win">
@@ -322,9 +506,10 @@ h1 em{font-style:normal;color:var(--amber);}
     <div class="stat"><b id="winAcc">0%</b><span>命中率</span></div>
     <div class="stat"><b id="winKills">0</b><span>击毁</span></div>
     <div class="stat"><b id="winDeaths">0</b><span>倒地</span></div>
+    <div class="stat"><b id="winRetries">0</b><span>重试</span></div>
   </div>
   <div class="btnRow">
-    <button class="cta" id="btnAgain">再来一次</button>
+    <button class="cta" id="btnAgain">REDEPLOY · 再来一次</button>
   </div>
 </div>
 
@@ -345,9 +530,61 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 <script>function bootGame(){
 'use strict';
 /* =====================================================================
-   锈潮 RUSTTIDE — 单文件程序化 FPS
-   0. 基础工具 / 1. 音频合成 / 2. 程序化纹理
+   锈潮 RUSTTIDE v2 — 单文件程序化 FPS
+   0. CONFIG / 基础工具 / 1. 音频合成 / 2. 程序化纹理
    ===================================================================== */
+
+/* ------------------------------ 0. CONFIG ------------------------------ */
+const CONFIG = {
+  player: {
+    hp: 100, eye: 1.68, crouchEye: 1.05, radius: 0.32, height: 1.8,
+    walk: 3.8, sprint: 6.4, crouch: 1.9, ads: 2.4,
+    accel: 34, decel: 26, airAccel: 9,
+    gravity: 21, jumpH: 1.0, coyote: 0.12, jumpBuffer: 0.13,
+    regenDelay: 4, regenRate: 25, fallThreshold: 13, fallDamagePer: 7
+  },
+  weapon: {
+    name: 'PAC-9', damage: 26, headMul: 2.2, rpm: 720, mag: 30,
+    reserve: 150, reserveMax: 300, reload: 2.1, reloadEmpty: 2.72,
+    spreadHip: 0.0125, spreadAds: 0.0035, range: 190,
+    meleeRange: 3.0, meleeDamage: 80, meleeCd: 0.72
+  },
+  enemies: {
+    gull: { hp: 45, speed: 3, maxSpeed: 8, accel: 11, dmg: 7, burst: 3, telegraph: 0.55, coolMin: 1.9, coolMax: 3.3, range: 42, scale: 1.5, projSpeed: 70 },
+    hound: { hp: 140, patrol: 1.5, walk: 2, run: 4.5, turn: 2.5, dmg: 5, burst: 4, telegraph: 0.5, coolMin: 1.8, coolMax: 3.0, minRange: 8, maxRange: 18, scale: 1.3, projSpeed: 46, lungeRange: 3, lungeDmg: 15, lungeCd: 3.5, lungeSpeed: 9.5 }
+  },
+  mission: {
+    relayHold: 2.4, relayRadius: 2.2, relayRelease: 1.6,
+    exfilRadius: 2.5, maxAlive: 9, waveGap: 0.85,
+    visionRange: 45, visionCos: Math.cos(100 * Math.PI / 180), loseSight: 4, searchTime: 8,
+    hearing: 45, maxAttackers: 2, attackGap: 1.25, callRadius: 19
+  }
+};
+
+const QUALITY = {
+  low:    { scale: 0.70, shadow: 1024, rain: 0.38, fog: 1.12, aa: false },
+  medium: { scale: 0.85, shadow: 2048, rain: 0.72, fog: 1.00, aa: true },
+  high:   { scale: 1.00, shadow: 2048, rain: 0.92, fog: 0.92, aa: true },
+  ultra:  { scale: 1.00, shadow: 4096, rain: 1.00, fog: 0.86, aa: true }
+};
+
+const SETTINGS_KEY = 'rusttide.settings.v2';
+const Settings = Object.assign(
+  { quality: 'auto', sens: 1, invertY: 0, volume: 80, fov: 74 },
+  (() => { try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'); } catch (e) { return {}; } })()
+);
+function saveSettings() {
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(Settings)); } catch (e) { }
+}
+function settingsTier() {
+  if (Settings.quality !== 'auto') return Settings.quality;
+  const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  if (coarse) return 'low';
+  const dpr = window.devicePixelRatio || 1;
+  if (dpr > 2 || window.innerWidth >= 1800) return 'high';
+  return 'medium';
+}
+
 
 /* ------------------------------ 0. 工具 ------------------------------ */
 const $ = (s, r) => (r || document).querySelector(s);
@@ -865,14 +1102,14 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.42;
+renderer.toneMappingExposure = 1.22;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.autoClear = false;
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x0a1620, 0.0078);
-const camera = new THREE.PerspectiveCamera(76, window.innerWidth / window.innerHeight, 0.06, 700);
+scene.fog = new THREE.FogExp2(0x7a8285, 0.0058);
+const camera = new THREE.PerspectiveCamera(Settings.fov, window.innerWidth / window.innerHeight, 0.06, 700);
 camera.rotation.order = 'YXZ';
 
 const pmrem = new THREE.PMREMGenerator(renderer);
@@ -979,37 +1216,52 @@ const sky = new THREE.Mesh(
         return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
       void main(){
         vec3 d=normalize(vP);
-        vec3 top=vec3(0.008,0.016,0.030);
-        vec3 hor=vec3(0.050,0.098,0.135);
-        vec3 col=mix(hor,top,pow(clamp(d.y,0.0,1.0),0.55));
-        float c=n(d.xz*4.0/(0.28+abs(d.y))+uTime*0.008);
-        col+=vec3(0.045,0.062,0.080)*smoothstep(0.42,0.95,c)*clamp(d.y*1.7,0.0,1.0);
-        float glow=pow(clamp(1.0-abs(d.y)*6.0,0.0,1.0),3.0);
-        col+=vec3(0.26,0.17,0.085)*glow*0.38;
+        vec3 sunD=normalize(vec3(0.916,0.225,0.331));
+        vec3 top=vec3(0.055,0.085,0.130);
+        vec3 hor=vec3(0.950,0.550,0.280);
+        vec3 col=mix(hor,top,pow(clamp(d.y,0.0,1.0),0.44));
+        float c=n(d.xz*3.6/(0.26+abs(d.y))+uTime*0.008);
+        float band=clamp(d.y*3.2,0.0,1.0)*clamp(1.0-d.y*1.5,0.0,1.0);
+        col=mix(col,vec3(0.40,0.31,0.29),smoothstep(0.36,0.78,c)*band*0.62);
+        float sg=pow(max(dot(d,sunD),0.0),7.0);
+        col+=vec3(1.0,0.48,0.16)*sg*0.34;
+        float disk=pow(max(dot(d,sunD),0.0),220.0);
+        col+=vec3(1.0,0.78,0.46)*disk*2.6;
+        float glow=pow(clamp(1.0-abs(d.y)*7.0,0.0,1.0),3.0);
+        col+=vec3(1.0,0.52,0.22)*glow*0.18;
         gl_FragColor=vec4(col,1.0);
       }`
   })
 );
 scene.add(sky);
 
+/* 太阳贴片：跟随相机的远景光源 */
+const sunDir = new THREE.Vector3(0.916, 0.225, 0.331).normalize();
+const sunSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+  map: texGlow('rgba(255,196,110,1)'), color: 0xffc878,
+  blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, depthTest: false, opacity: 0.55, fog: false
+}));
+sunSprite.scale.set(132, 132, 1);
+scene.add(sunSprite);
+
 /* 灯光 */
-scene.add(new THREE.HemisphereLight(0x5b7f9e, 0x1a1e22, 2.1));
-scene.add(new THREE.AmbientLight(0x2b3c4a, 1.5));
-const moon = new THREE.DirectionalLight(0xa8c8ec, 3.4);
-moon.position.set(-60, 95, -45);
+scene.add(new THREE.HemisphereLight(0xbcd2e2, 0x3a2a20, 2.05));
+scene.add(new THREE.AmbientLight(0x66584a, 0.86));
+const moon = new THREE.DirectionalLight(0xffb86b, 5.0);
+moon.position.set(90, 24, 33);
 moon.castShadow = true;
 moon.shadow.mapSize.set(2048, 2048);
 moon.shadow.camera.near = 1;
 moon.shadow.camera.far = 280;
 moon.shadow.camera.left = -62; moon.shadow.camera.right = 62;
 moon.shadow.camera.top = 62; moon.shadow.camera.bottom = -62;
-moon.shadow.bias = -0.0009;
-moon.shadow.normalBias = 0.035;
+moon.shadow.bias = -0.0007;
+moon.shadow.normalBias = 0.028;
 scene.add(moon); scene.add(moon.target);
 
-/* 补光：从海面方向打过来的冷色轮廓光 */
-const fill = new THREE.DirectionalLight(0x6f9ec8, 1.15);
-fill.position.set(45, 34, 95);
+/* 补光：从北侧营地反射回来的冷色天光，避免朝向镜头的立面死黑 */
+const fill = new THREE.DirectionalLight(0x8fa8c0, 1.15);
+fill.position.set(-12, 34, -105);
 scene.add(fill);
 
 const floodLights = [];
@@ -1030,6 +1282,16 @@ function addFlood(x, z, color = 0xffb066, intensity = 320, dist = 62) {
     blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0.55
   }));
   spr.scale.set(2.4, 2.4, 1); spr.position.set(0, 13.6, 0.7); g.add(spr);
+  /* 廉价体积光：从灯头向下张开的锥体 */
+  const beam = new THREE.Mesh(
+    new THREE.ConeGeometry(3.4, 12, 18, 1, true),
+    new THREE.MeshBasicMaterial({
+      color: 0xffb066, transparent: true, opacity: 0.045, side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending, depthWrite: false, fog: true
+    })
+  );
+  beam.position.set(0, 8, 0.4);
+  g.add(beam);
   g.position.set(x, 0, z);
   scene.add(g);
   addSolid(x, 0, z, 0.6, 14, 0.6);
@@ -1042,7 +1304,7 @@ addFlood(-44, -34); addFlood(38, -48); addFlood(6, 2); addFlood(-34, 46); addFlo
 const groundTex = texGround();
 const groundMat = new THREE.MeshStandardMaterial({
   map: groundTex.map, roughnessMap: groundTex.rough,
-  roughness: 1, metalness: 0.18, color: 0xc4cacd, envMapIntensity: 0.9
+  roughness: 1, metalness: 0.26, color: 0xd0ccc2, envMapIntensity: 1.35
 });
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(420, 320), groundMat);
 ground.rotation.x = -Math.PI / 2;
@@ -1054,7 +1316,7 @@ const waterMat = new THREE.ShaderMaterial({
   fog: true,
   uniforms: THREE.UniformsUtils.merge([
     THREE.UniformsLib.fog,
-    { uTime: { value: 0 }, uColor: { value: new THREE.Color(0x04121c) } }
+    { uTime: { value: 0 }, uColor: { value: new THREE.Color(0x17323d) } }
   ]),
   vertexShader: `#include <fog_pars_vertex>
     varying vec3 vW;
@@ -1076,11 +1338,14 @@ const waterMat = new THREE.ShaderMaterial({
       vec3 V = normalize(cameraPosition - vW);
       float fres = pow(1.0 - max(V.y, 0.0), 3.0);
       vec3 col = uColor * (0.55 + 0.45 * w);
-      col += vec3(0.10, 0.19, 0.26) * fres * 0.62;
-      col += vec3(0.03, 0.06, 0.08) * pow(max(w,0.0), 3.0);
+      col += vec3(0.42, 0.31, 0.20) * fres * 0.55;
+      col += vec3(0.20, 0.10, 0.04) * pow(max(w,0.0), 3.0);
+      vec3 sunD = normalize(vec3(0.916,0.225,0.331));
+      float glint = pow(max(dot(reflect(-V, vec3(0.0,1.0,0.0)), sunD), 0.0), 90.0);
+      col += vec3(1.0, 0.62, 0.28) * glint * 0.9;
       float d = length(fract(p*0.55) - 0.5);
       float rip = sin(d*70.0 - uTime*7.0)*0.5+0.5;
-      col += vec3(0.04,0.07,0.09) * rip * 0.14;
+      col += vec3(0.10,0.13,0.14) * rip * 0.16;
       gl_FragColor = vec4(col, 1.0);
       #include <fog_fragment>
     }`
@@ -1102,7 +1367,7 @@ const CONT_W = 12.19, CONT_H = 2.59, CONT_D = 2.44;
 const contGeo = new THREE.BoxGeometry(CONT_W, CONT_H, CONT_D);
 const contTex = texCorrugated();
 const contMat = new THREE.MeshStandardMaterial({ map: contTex, roughness: 0.66, metalness: 0.32, envMapIntensity: 1.1 });
-const CONT_COLORS = [0xc2564a, 0x4a86b8, 0x6aa87a, 0xb89a6a, 0x8b939b, 0xd08b3a, 0x3d6f92, 0x9a4a5a, 0x6f7f8c];
+const CONT_COLORS = [0xa14a40, 0x3f6f96, 0x5c8068, 0x9c8460, 0x787f87, 0xb07436, 0x345c78, 0x7c4854, 0x5f6a75];
 
 const stacks = [];
 const relaySpots = [[-44, -16], [46, -38], [-18, 44]];
@@ -1472,6 +1737,7 @@ function updateWorld(dt, t) {
   waterMat.uniforms.uTime.value = t;
   sky.material.uniforms.uTime.value = t;
   sky.position.copy(camera.position);
+  sunSprite.position.copy(camera.position).addScaledVector(sunDir, 390);
   for (const r of World.relays) {
     if (r.destroyed) continue;
     r.ring.rotation.z += dt * 1.1;
@@ -1492,7 +1758,7 @@ function updateWorld(dt, t) {
 
 /* 阴影相机跟随玩家 */
 function updateShadow(px, pz) {
-  moon.position.set(px - 60, 95, pz - 45);
+  moon.position.set(px + 90, 24, pz + 33);
   moon.target.position.set(px, 0, pz);
   moon.target.updateMatrixWorld();
 }
@@ -1519,16 +1785,18 @@ addSign('QUAY C', 'NO ENTRY', -18, 5.4, 62, 0, 10, 3.0, '#ff6a5a');
 const Player = {
   pos: V3(0, 0, -84), vel: V3(),
   yaw: 0, pitch: 0, onGround: true,
-  hp: 100, maxHp: 100, lastHurt: -99,
+  hp: CONFIG.player.hp, maxHp: CONFIG.player.hp, lastHurt: -99,
   crouch: false, sprint: false, ads: false, adsT: 0,
-  eyeH: 1.62, radius: 0.38, height: 1.78,
-  ammo: 30, reserve: 120, magSize: 30, reserveMax: 300,
+  eyeH: CONFIG.player.eye, radius: CONFIG.player.radius, height: CONFIG.player.height,
+  ammo: CONFIG.weapon.mag, reserve: CONFIG.weapon.reserve, magSize: CONFIG.weapon.mag,
+  reserveMax: CONFIG.weapon.reserveMax,
   reloading: 0, fireCd: 0, meleeCd: 0, meleeT: 0,
   dead: false, deadT: 0,
   kills: 0, shots: 0, hits: 0, headshots: 0, deaths: 0,
   bobT: 0, speedNow: 0, landT: 0, hurtDir: 0,
   climb: null, climbCd: 0, climbPitch: 0,
-  reloadTime: 1.85,
+  reloadTime: CONFIG.weapon.reload,
+  coyoteT: 0, jumpBufT: 0, fellFrom: 0, retries: 0, lastEmpty: false,
 };
 
 function playerReset(full) {
@@ -1539,7 +1807,8 @@ function playerReset(full) {
   P.hp = P.maxHp;
   P.dead = false;
   P.reloading = 0; P.fireCd = 0; P.meleeCd = 0;
-  if (full) { P.ammo = 30; P.reserve = 120; }
+  P.coyoteT = 0; P.jumpBufT = 0; P.fellFrom = 0;
+  if (full) { P.ammo = CONFIG.weapon.mag; P.reserve = CONFIG.weapon.reserve; }
 }
 
 function updatePlayer(dt) {
@@ -1563,10 +1832,10 @@ function updatePlayer(dt) {
 
   const wantSprint = I.sprint && iz > 0.1 && !P.ads && !P.crouch;
   P.sprint = wantSprint;
-  let speed = 4.8;
-  if (P.sprint) speed = 7.8;
-  if (P.crouch) speed = 2.35;
-  if (P.ads) speed = 2.7;
+  let speed = CONFIG.player.walk;
+  if (P.sprint) speed = CONFIG.player.sprint;
+  if (P.crouch) speed = CONFIG.player.crouch;
+  if (P.ads) speed = CONFIG.player.ads;
 
   const sy = Math.sin(P.yaw), cy = Math.cos(P.yaw);
   /* forward = (-sin, 0, -cos), right = (cos, 0, -sin) */
@@ -1598,14 +1867,18 @@ function updatePlayer(dt) {
     P.climbPitch = damp(P.climbPitch || 0, 0, 10, dt);
     P.climbCd = Math.max(0, P.climbCd - dt);
 
-    const accel = P.onGround ? 15 : 3.2;
+    const accel = P.onGround ? CONFIG.player.accel : CONFIG.player.airAccel;
     P.vel.x = damp(P.vel.x, wx * speed, accel, dt);
     P.vel.z = damp(P.vel.z, wz * speed, accel, dt);
 
-    if (I.jump && P.onGround) {
-      P.vel.y = 7.0; P.onGround = false; Snd.jump(); I.jump = false;
+    if (I.jump) { P.jumpBufT = CONFIG.player.jumpBuffer; I.jump = false; }
+    P.jumpBufT = Math.max(0, P.jumpBufT - dt);
+    P.coyoteT = P.onGround ? CONFIG.player.coyote : Math.max(0, P.coyoteT - dt);
+    if (P.jumpBufT > 0 && (P.onGround || P.coyoteT > 0)) {
+      P.vel.y = Math.sqrt(2 * CONFIG.player.gravity * CONFIG.player.jumpH);
+      P.onGround = false; P.coyoteT = 0; P.jumpBufT = 0; Snd.jump();
     }
-    P.vel.y -= 22 * dt;
+    P.vel.y -= CONFIG.player.gravity * dt;
 
     P.pos.x += P.vel.x * dt;
     P.pos.z += P.vel.z * dt;
@@ -1619,9 +1892,19 @@ function updatePlayer(dt) {
     /* 支撑面高度：地面或箱顶 */
     const groundY = supportHeight(P.pos.x, P.pos.z, P.radius, P.pos.y);
     if (P.pos.y <= groundY) {
-      if (!P.onGround && P.vel.y < -9) { P.landT = 0.18; Snd.burst(0.08, 'lowpass', 300, 0.7, 0.12); }
+      const impact = -P.vel.y;
+      if (!P.onGround && impact > 9) {
+        P.landT = Math.min(0.26, impact * 0.014);
+        Snd.burst(0.08, 'lowpass', 300, 0.7, 0.12);
+        if (impact > CONFIG.player.fallThreshold) {
+          hurtPlayer((impact - CONFIG.player.fallThreshold) * CONFIG.player.fallDamagePer, P.pos);
+        }
+      }
       P.pos.y = groundY; P.vel.y = 0; P.onGround = true;
-    } else P.onGround = false;
+    } else {
+      if (P.onGround) P.fellFrom = P.pos.y;
+      P.onGround = false;
+    }
 
     P.speedNow = Math.hypot(P.vel.x, P.vel.z);
   }
@@ -1637,8 +1920,8 @@ function updatePlayer(dt) {
   }
 
   /* 回血 */
-  if (Game.time - P.lastHurt > 4 && P.hp < P.maxHp) {
-    P.hp = Math.min(P.maxHp, P.hp + 15 * dt);
+  if (Game.time - P.lastHurt > CONFIG.player.regenDelay && P.hp < P.maxHp) {
+    P.hp = Math.min(P.maxHp, P.hp + CONFIG.player.regenRate * dt);
   }
   P.landT = Math.max(0, P.landT - dt);
 
@@ -1661,7 +1944,7 @@ function updatePlayer(dt) {
   const bobAmp = P.ads ? 0.006 : (P.sprint ? 0.045 : 0.022);
   const bob = Math.sin(P.bobT) * bobAmp * clamp(P.speedNow / 5, 0, 1);
   const bob2 = Math.abs(Math.cos(P.bobT)) * bobAmp * 0.7 * clamp(P.speedNow / 5, 0, 1);
-  const eye = P.crouch ? 1.02 : P.eyeH;
+  const eye = P.crouch ? CONFIG.player.crouchEye : P.eyeH;
   P.curEye = damp(P.curEye === undefined ? eye : P.curEye, eye, 12, dt);
   camera.position.set(P.pos.x, P.pos.y + P.curEye + bob2 - P.landT * 0.35, P.pos.z);
   P.recoilP = damp(P.recoilP || 0, 0, 10, dt);
@@ -1672,7 +1955,9 @@ function updatePlayer(dt) {
     -I_strafe() * 0.014 * (1 - P.adsT)
   );
 
-  const targetFov = lerp(76, 50, P.adsT) + (P.sprint ? 3 : 0);
+  const baseFov = Settings.fov;
+  const adsFov = baseFov * 52 / 74;
+  const targetFov = lerp(baseFov, adsFov, P.adsT) + (P.sprint ? 6 : 0);
   if (Math.abs(camera.fov - targetFov) > 0.05) {
     camera.fov = damp(camera.fov, targetFov, 14, dt);
     camera.updateProjectionMatrix();
@@ -1743,12 +2028,16 @@ function hurtPlayer(dmg, fromPos) {
 
 function playerDie() {
   const P = Player;
-  P.dead = true; P.deadT = 0; P.deaths++;
+  P.dead = true; P.deadT = 0; P.deaths++; Game.retries++;
   P.reloading = 0;
   Snd.lose();
   Snd.stopMusic(0.7);
   Snd.motorStopAll && Snd.motorStopAll();
   if (document.pointerLockElement) document.exitPointerLock();
+  $('#deadKills').textContent = Player.kills;
+  $('#deadRelays').textContent = Game.relaysDown;
+  $('#deadTime').textContent = fmtTime(Game.time - Game.startTime);
+  $('#deadRetries').textContent = Game.retries;
   showScreen('dead');
   Game.state = 'dead';
 }
@@ -1765,9 +2054,9 @@ const vmRim = new THREE.DirectionalLight(0xffb066, 0.55);
 vmRim.position.set(1.6, 0.4, -1.6);
 vmScene.add(vmRim);
 
-const gunMat = new THREE.MeshStandardMaterial({ color: 0x444b52, roughness: 0.44, metalness: 0.34, envMapIntensity: 0.34 });
+const gunMat = new THREE.MeshStandardMaterial({ color: 0x545c66, roughness: 0.42, metalness: 0.34, envMapIntensity: 0.42 });
 const gunMat2 = new THREE.MeshStandardMaterial({ color: 0xa08763, roughness: 0.54, metalness: 0.18, envMapIntensity: 0.30 });
-const gunAccent = new THREE.MeshStandardMaterial({ color: 0x232830, roughness: 0.38, metalness: 0.42, envMapIntensity: 0.32 });
+const gunAccent = new THREE.MeshStandardMaterial({ color: 0x2c313a, roughness: 0.38, metalness: 0.42, envMapIntensity: 0.32 });
 const gunWood = new THREE.MeshStandardMaterial({ color: 0x2b2119, roughness: 0.78, metalness: 0.05, envMapIntensity: 0.12 });
 const gunGlow = new THREE.MeshBasicMaterial({ color: 0xff5a1e, transparent: true, opacity: 0.5, depthWrite: false });
 const gunGlassMat = new THREE.MeshBasicMaterial({
@@ -1838,31 +2127,35 @@ const gripMesh = gpart(0.046, 0.130, 0.060, 0, -0.098, 0.018, gunMat2);
 gripMesh.rotation.x = -0.30;
 gpart(0.030, 0.010, 0.080, 0, -0.056, -0.048, gunAccent);
 
-/* ---------------- 全息瞄具（EOTech 样式） ---------------- */
-gpart(0.098, 0.030, 0.155, 0, 0.084, -0.115, gunAccent);
-gpart(0.118, 0.017, 0.108, 0, 0.1075, -0.115, gunAccent);
-gpart(0.118, 0.017, 0.108, 0, 0.2125, -0.115, gunAccent);
-gpart(0.017, 0.122, 0.108, -0.0505, 0.160, -0.115, gunAccent);
-gpart(0.017, 0.122, 0.108, 0.0505, 0.160, -0.115, gunAccent);
-gpart(0.030, 0.022, 0.040, 0.062, 0.160, -0.115, gunAccent);
-gpart(0.030, 0.022, 0.040, -0.062, 0.160, -0.115, gunAccent);
-const glass = new THREE.Mesh(new THREE.PlaneGeometry(0.084, 0.088), gunGlassMat);
-glass.position.set(0, 0.160, -0.072);
+/* ---------------- 开放式红点瞄具 ---------------- */
+gpart(0.088, 0.024, 0.13, 0, 0.082, -0.105, gunAccent);
+const sightRing = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.0042, 8, 26), gunAccent);
+sightRing.position.set(0, 0.135, -0.108);
+gun.add(sightRing);
+const glass = new THREE.Mesh(new THREE.PlaneGeometry(0.082, 0.082), gunGlassMat);
+glass.position.set(0, 0.135, -0.072);
 gun.add(glass);
 /* 分划：橙色圆环 + 中心点 */
 const reticle = new THREE.Mesh(new THREE.TorusGeometry(0.0235, 0.0021, 6, 28), gunGlow);
-reticle.position.set(0, 0.160, -0.098);
+reticle.position.set(0, 0.135, -0.098);
 gun.add(reticle);
 const sightPost = new THREE.Mesh(new THREE.SphereGeometry(0.0032, 8, 6), gunGlow);
-sightPost.position.set(0, 0.160, -0.098);
+sightPost.position.set(0, 0.135, -0.098);
 gun.add(sightPost);
 const reticleGlow = new THREE.Sprite(new THREE.SpriteMaterial({
   map: texGlow('rgba(255,110,40,1)'), color: 0xff6a28,
   blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0.28
 }));
 reticleGlow.scale.set(0.055, 0.055, 1);
-reticleGlow.position.set(0, 0.160, -0.096);
+reticleGlow.position.set(0, 0.135, -0.096);
 gun.add(reticleGlow);
+
+/* PAC-9 线圈：消音器上的橙色能量环 */
+for (let i = 0; i < 3; i++) {
+  const coil = new THREE.Mesh(new THREE.TorusGeometry(0.034, 0.0032, 6, 22), gunGlow);
+  coil.position.set(0, 0.012, -0.798 - i * 0.055);
+  gun.add(coil);
+}
 
 /* ---------------- 弹量计数器 ---------------- */
 const ammoLED = new THREE.Mesh(new THREE.PlaneGeometry(0.032, 0.015), new THREE.MeshBasicMaterial({ color: 0x7fffd8 }));
@@ -1908,8 +2201,8 @@ muzzleLight.position.set(0, 0.03, -1.0);
 gun.add(muzzleLight);
 vmScene.add(gun);
 
-const GUN_HIP = V3(0.235, -0.255, -0.50);
-const GUN_ADS = V3(0.0, -0.184, -0.52);
+const GUN_HIP = V3(0.24, -0.24, -0.55);
+const GUN_ADS = V3(0.0, -0.135, -0.55);
 let gunKick = 0, gunKickRot = 0, gunSwayX = 0, gunSwayY = 0, swayT = 0, flashT = 0;
 
 function updateWeapon(dt) {
@@ -1938,7 +2231,7 @@ function updateWeapon(dt) {
   }
 
   gun.position.set(px, py, pz);
-  gun.scale.setScalar(lerp(1.0, 1.15, adsK));
+  gun.scale.setScalar(lerp(0.86, 1.0, adsK));
   gun.rotation.set(rx, 0.035 * (1 - adsK) + rz * 0.35, rz);
 
   gunKick = damp(gunKick, 0, 16, dt);
@@ -1981,7 +2274,7 @@ function muzzleToMain(fwd, right, up) {
 
 function currentSpread() {
   const P = Player;
-  let s = P.ads ? 0.0032 : 0.0165;
+  let s = P.ads ? CONFIG.weapon.spreadAds : CONFIG.weapon.spreadHip;
   s *= 1 + clamp(P.speedNow / 8, 0, 1) * 0.9;
   if (P.crouch) s *= 0.72;
   if (!P.onGround) s *= 1.7;
@@ -1996,8 +2289,9 @@ function shoot() {
     if (P.reserve > 0) startReload();
     return;
   }
-  P.ammo--; P.fireCd = 0.086; P.shots++;
+  P.ammo--; P.fireCd = 60 / CONFIG.weapon.rpm; P.shots++;
   Snd.gunshot();
+  hearNoise(P.pos.x, P.pos.z, 55);
   gunKick = 1; gunKickRot = 1;
   flashT = 0.05;
   P.recoilP = (P.recoilP || 0) + (P.ads ? 0.0075 : 0.0125);
@@ -2019,20 +2313,21 @@ function shoot() {
   spawnTracer(muzzleToMain(_dir, _rt, _up), hitPoint.clone());
 
   if (res.enemy) {
-    const dmg = res.head ? 28 * 2.2 : 28;
-    damageEnemy(res.enemy, dmg, res.head, hitPoint);
+    const dmg = res.head ? CONFIG.weapon.damage * CONFIG.weapon.headMul : CONFIG.weapon.damage;
+    const killed = damageEnemy(res.enemy, dmg, res.head, hitPoint);
     P.hits++;
     if (res.head) P.headshots++;
     Snd[res.head ? 'headshot' : 'hit']();
-    hudHitmarker(res.head);
-  } else if (res.t < 190) {
+    hudHitmarker(res.head, killed);
+    if (killed) killFeed(res.enemy, res.head);
+  } else if (res.t < CONFIG.weapon.range) {
     spawnImpact(hitPoint, _dir);
   }
   hudDirty = true;
 }
 
 function traceShot(o, d) {
-  let worldT = rayWorldDist(o, d, 190);
+  let worldT = rayWorldDist(o, d, CONFIG.weapon.range);
   let bestT = worldT, bestE = null, bestHead = false;
   for (const e of enemies) {
     if (e.dead) continue;
@@ -2061,6 +2356,8 @@ function raySphere(o, d, c, r) {
 function startReload() {
   const P = Player;
   if (P.reloading > 0 || P.ammo >= P.magSize || P.reserve <= 0) return;
+  P.lastEmpty = P.ammo === 0;
+  P.reloadTime = P.lastEmpty ? CONFIG.weapon.reloadEmpty : CONFIG.weapon.reload;
   P.reloading = P.reloadTime;
   Snd.reload();
   hudDirty = true;
@@ -2069,27 +2366,28 @@ function startReload() {
 function meleeAttack() {
   const P = Player;
   if (P.dead || P.meleeCd > 0) return;
-  P.meleeCd = 0.72; P.meleeT = 0.26;
+  P.meleeCd = CONFIG.weapon.meleeCd; P.meleeT = 0.26;
   Snd.melee();
   camera.getWorldDirection(_dir);
   _o.copy(camera.position);
-  let bestT = 2.6, bestE = null;
+  let bestT = CONFIG.weapon.meleeRange, bestE = null;
   for (const e of enemies) {
     if (e.dead) continue;
     const t = raySphere(_o, _dir, bodyWorld(e, _tmpB), 0.85);
     if (t > 0 && t < bestT) { bestT = t; bestE = e; }
   }
   if (bestE) {
-    damageEnemy(bestE, 55, false, bodyWorld(bestE, _tmpB), true);
-    Snd.hit(); hudHitmarker(false);
+    const killed = damageEnemy(bestE, CONFIG.weapon.meleeDamage, false, bodyWorld(bestE, _tmpB), true);
+    Snd.hit(); hudHitmarker(false, killed);
+    if (killed) killFeed(bestE, false);
   }
 }
 
 /* ------------------------------ 7. 敌人 ------------------------------ */
 const enemies = [];
 const ENEMY_DEF = {
-  drone: { hp: 200, speed: 9.5, dmg: 9, burst: 3, telegraph: 0.55, cool: 1.55, range: 34, name: 'Gull', scale: 1.5 },
-  hound: { hp: 300, speed: 6.4, dmg: 8, burst: 4, telegraph: 0.50, cool: 1.35, range: 30, name: 'Hound', scale: 1.3 },
+  drone: { hp: CONFIG.enemies.gull.hp, speed: CONFIG.enemies.gull.maxSpeed, dmg: CONFIG.enemies.gull.dmg, burst: CONFIG.enemies.gull.burst, telegraph: CONFIG.enemies.gull.telegraph, cool: CONFIG.enemies.gull.coolMin, range: CONFIG.enemies.gull.range, name: 'Gull', scale: CONFIG.enemies.gull.scale, projSpeed: CONFIG.enemies.gull.projSpeed, maxSpeed: CONFIG.enemies.gull.maxSpeed, patrolSpeed: CONFIG.enemies.gull.speed },
+  hound: { hp: CONFIG.enemies.hound.hp, speed: CONFIG.enemies.hound.run, dmg: CONFIG.enemies.hound.dmg, burst: CONFIG.enemies.hound.burst, telegraph: CONFIG.enemies.hound.telegraph, cool: CONFIG.enemies.hound.coolMin, range: CONFIG.enemies.hound.maxRange, name: 'Hound', scale: CONFIG.enemies.hound.scale, projSpeed: CONFIG.enemies.hound.projSpeed, maxSpeed: CONFIG.enemies.hound.run, patrolSpeed: CONFIG.enemies.hound.patrol },
 };
 const droneBodyMat = new THREE.MeshStandardMaterial({ color: 0x6a7883, roughness: 0.40, metalness: 0.72, envMapIntensity: 1.3, emissive: 0x0a1a24, emissiveIntensity: 0.7 });
 const droneDarkMat = new THREE.MeshStandardMaterial({ color: 0x39434c, roughness: 0.46, metalness: 0.68, emissive: 0x061018, emissiveIntensity: 0.6 });
@@ -2201,13 +2499,15 @@ function spawnEnemy(type, x, z, opts = {}) {
     vel: V3(), yaw: rand(0, TAU),
     radius: (type === 'drone' ? 0.6 : 0.52) * def.scale,
     alert: false, lastSeen: 99, alertDelay: rand(0.2, 0.8),
-    telegraph: 0, pendingBurst: 0, burstLeft: 0, burstGap: 0, cool: rand(0.4, 1.6),
+    telegraph: 0, pendingBurst: 0, burstLeft: 0, burstGap: 0, cool: rand(def.cool, CONFIG.enemies[type === 'drone' ? 'gull' : 'hound'].coolMax || 3),
     orbit: rand(0, TAU), orbitDir: Math.random() < 0.5 ? -1 : 1,
     phase: rand(0, TAU), dead: false, deathT: 0, lungeCd: 0, lungeT: 0,
     stuckT: 0, grace: opts.grace === undefined ? 0.9 : opts.grace,
     spawnX: x, spawnZ: z, wanderT: 0, wanderA: rand(0, TAU),
     hitFlash: 0, group: type === 'drone' ? makeDrone() : makeHound(),
     telegraphT: 0, moving: 0,
+    state: 'patrol', searchT: 0, lastKnownX: x, lastKnownZ: z,
+    attackToken: false, callT: 0,
   };
   e.group.position.copy(e.pos);
   e.group.rotation.y = e.yaw;
@@ -2218,37 +2518,85 @@ function spawnEnemy(type, x, z, opts = {}) {
 }
 
 function damageEnemy(e, dmg, isHead, at, melee) {
-  if (e.dead) return;
+  if (e.dead) return false;
   e.hp -= dmg;
   e.hitFlash = 0.12;
   e.alert = true;
+  e.state = 'engage';
   e.lastSeen = 0;
+  e.lastKnownX = Player.pos.x; e.lastKnownZ = Player.pos.z;
   spawnBlood(at, isHead);
-  if (e.hp <= 0) killEnemy(e, isHead);
-  else if (melee) {
+  if (e.hp <= 0) { killEnemy(e, isHead); return true; }
+  if (melee) {
     const dx = e.pos.x - Player.pos.x, dz = e.pos.z - Player.pos.z;
     const d = Math.hypot(dx, dz) || 1;
     e.vel.x += dx / d * 5; e.vel.z += dz / d * 5;
   }
+  return false;
 }
 
 function killEnemy(e, isHead) {
   e.dead = true; e.deathT = 0;
   e.group.visible = false;
   Player.kills++;
+  releaseAttack(e);
   Snd.motorStop(e);
   const p = e.pos.clone();
   if (e.type === 'drone') {
-    /* 无人机自爆：范围与伤害随体型提升 */
-    explosion(p, 5.2, 0, true, 2.4);
+    explosion(p, 3.0, 0, true, 1.6);
     Snd.explosion(p, true);
     const d = Math.hypot(p.x - Player.pos.x, p.y - (Player.pos.y + 1.2), p.z - Player.pos.z);
-    if (d < 5.0) hurtPlayer(45, p);
+    if (d < 3.0) hurtPlayer(30, p);
   } else {
-    explosion(p, 3.4, 0, true, 1.5);
-    Snd.explosion(p, true);
+    explosion(p, 2.2, 0, true, 1.2);
+    Snd.explosion(p, false);
   }
+  if (isHead) Player.headshots += 0;
   hudDirty = true;
+}
+
+const AI = { attackers: new Set(), lastAttack: -99 };
+
+function releaseAttack(e) {
+  if (!e.attackToken) return;
+  e.attackToken = false;
+  AI.attackers.delete(e);
+}
+function canAttack(e) {
+  if (e.attackToken) return true;
+  if (AI.attackers.size >= CONFIG.mission.maxAttackers) return false;
+  if (Game.time - AI.lastAttack < CONFIG.mission.attackGap) return false;
+  e.attackToken = true;
+  AI.attackers.add(e);
+  AI.lastAttack = Game.time;
+  return true;
+}
+function callAllies(src) {
+  const R = CONFIG.mission.callRadius;
+  for (const o of enemies) {
+    if (o === src || o.dead || o.state === 'engage') continue;
+    const d = Math.hypot(o.pos.x - src.pos.x, o.pos.z - src.pos.z);
+    if (d < R) {
+      o.state = 'investigate';
+      o.alert = true;
+      o.searchT = 0;
+      o.lastKnownX = Player.pos.x;
+      o.lastKnownZ = Player.pos.z;
+    }
+  }
+}
+function hearNoise(x, z, radius) {
+  for (const e of enemies) {
+    if (e.dead) continue;
+    const d = Math.hypot(e.pos.x - x, e.pos.z - z);
+    if (d < radius) {
+      if (e.state === 'engage') continue;
+      e.state = 'investigate';
+      e.alert = true;
+      e.searchT = 0;
+      e.lastKnownX = x; e.lastKnownZ = z;
+    }
+  }
 }
 
 function updateEnemies(dt) {
@@ -2277,37 +2625,67 @@ function updateEnemies(dt) {
     const dist = Math.hypot(dx, dz);
     const aggr = 1 + Game.aggression * 0.075;
 
-    /* 感知 */
+    /* 感知：距离 + 前方 200° 视锥 + 世界遮挡 */
     const eyeY = e.type === 'drone' ? e.pos.y : e.pos.y + 0.9;
+    const fx = -Math.sin(e.yaw), fz = -Math.cos(e.yaw);
+    const facing = dist > 0.01 ? (dx * fx + dz * fz) / dist : 1;
     let seen = false;
-    if (dist < 62) {
+    if (dist < CONFIG.mission.visionRange && facing > CONFIG.mission.visionCos) {
       const tY = P.pos.y + (P.crouch ? 0.9 : 1.5);
       if (!losBlocked(e.pos.x, eyeY, e.pos.z, px, tY, pz)) seen = true;
     }
-    if (seen) { e.lastSeen = 0; e.alert = true; }
-    else e.lastSeen += dt;
-    if (e.alert && e.lastSeen > 9) e.alert = false;
+    if (seen) {
+      if (e.state !== 'engage') {
+        if (e.state === 'patrol') callAllies(e);
+        e.state = 'engage';
+        e.searchT = 0;
+      }
+      e.lastSeen = 0; e.alert = true;
+      e.lastKnownX = px; e.lastKnownZ = pz;
+    } else {
+      e.lastSeen += dt;
+      if (e.state === 'engage' && e.lastSeen > CONFIG.mission.loseSight) {
+        e.state = 'search'; e.searchT = 0;
+        releaseAttack(e);
+      }
+      if (e.state === 'search') {
+        e.searchT += dt;
+        if (e.searchT > CONFIG.mission.searchTime) { e.state = 'patrol'; e.alert = false; }
+      }
+      if (e.state === 'investigate') {
+        e.searchT += dt;
+        if (Math.hypot(e.lastKnownX - e.pos.x, e.lastKnownZ - e.pos.z) < 1.4 || e.searchT > CONFIG.mission.searchTime) {
+          e.state = 'search'; e.searchT = 0;
+        }
+      }
+    }
+    if (!seen && e.state !== 'engage' && e.state !== 'search' && e.state !== 'investigate') e.alert = false;
 
-    /* 目标朝向 */
-    if (e.alert && dist > 0.1) {
-      const wantYaw = Math.atan2(-dx, -dz);
+    /* 面向目标 */
+    let faceX = px, faceZ = pz;
+    if (e.state === 'patrol') { faceX = e.spawnX + Math.cos(e.wanderA) * 7; faceZ = e.spawnZ + Math.sin(e.wanderA) * 7; }
+    else if (e.state !== 'engage') { faceX = e.lastKnownX; faceZ = e.lastKnownZ; }
+    const fdx = faceX - e.pos.x, fdz = faceZ - e.pos.z;
+    if (Math.hypot(fdx, fdz) > 0.1) {
+      const wantYaw = Math.atan2(-fdx, -fdz);
       let d = wantYaw - e.yaw;
       while (d > Math.PI) d -= TAU;
       while (d < -Math.PI) d += TAU;
-      e.yaw += clamp(d, -3.4 * dt, 3.4 * dt);
+      const turn = e.type === 'drone' ? 3.4 : CONFIG.enemies.hound.turn;
+      e.yaw += clamp(d, -turn * dt, turn * dt);
     }
 
     /* 移动 */
     let mvx = 0, mvz = 0, mvy = 0;
     if (e.type === 'drone') {
-      if (!e.alert) {
+      if (e.state === 'patrol') {
         e.wanderT -= dt;
         if (e.wanderT <= 0) { e.wanderT = rand(2, 5); e.wanderA = rand(0, TAU); }
         const tx = e.spawnX + Math.cos(e.wanderA) * 7;
         const tz = e.spawnZ + Math.sin(e.wanderA) * 7;
         mvx = (tx - e.pos.x) * 0.5; mvz = (tz - e.pos.z) * 0.5;
         mvy = (6.5 + Math.sin(Game.time * 0.7 + e.phase) * 0.9) - e.pos.y;
-      } else {
+      } else if (e.state === 'engage') {
         e.orbit += dt * e.orbitDir * 0.42;
         const want = clamp(dist, 13, 24);
         const tx = px + Math.cos(e.orbit) * want;
@@ -2316,8 +2694,14 @@ function updateEnemies(dt) {
         mvx = (tx - e.pos.x) * 0.55;
         mvz = (tz - e.pos.z) * 0.55;
         mvy = (ty - e.pos.y) * 0.9;
+      } else {
+        const tx = e.lastKnownX, tz = e.lastKnownZ;
+        const l = Math.hypot(tx - e.pos.x, tz - e.pos.z);
+        if (l > 2) { mvx = (tx - e.pos.x) / l; mvz = (tz - e.pos.z) / l; }
+        else { e.orbit += dt * 0.55; mvx = Math.cos(e.orbit) * 0.25; mvz = Math.sin(e.orbit) * 0.25; }
+        mvy = (8.2 - e.pos.y) * 0.7;
       }
-      const sp = e.def.speed * aggr * (e.alert ? 1 : 0.55);
+      const sp = e.def.speed * aggr * (e.state === 'engage' ? 1 : (e.state === 'patrol' ? 0.45 : 0.8));
       const l = Math.hypot(mvx, mvz);
       if (l > 0.001) { mvx = mvx / l * Math.min(sp, l * 1.6); mvz = mvz / l * Math.min(sp, l * 1.6); }
       e.vel.x = damp(e.vel.x, mvx, 2.2, dt);
@@ -2338,27 +2722,32 @@ function updateEnemies(dt) {
       if (grp.userData.rotors) for (const r of grp.userData.rotors) r.rotation.z += dt * 45;
     } else {
       /* Hound 地面 */
-      let wantDist = e.alert ? 11 : 0;
       let dirx = 0, dirz = 0;
-      if (e.alert) {
+      if (e.state === 'engage') {
         if (dist > 17) { dirx = dx / dist; dirz = dz / dist; }
         else if (dist < 7) { dirx = -dx / dist; dirz = -dz / dist; }
         else {
-          /* 侧向游走 */
           dirx = -dz / dist * e.orbitDir * 0.75 + dx / dist * 0.15;
           dirz = dx / dist * e.orbitDir * 0.75 + dz / dist * 0.15;
         }
         if (Math.random() < dt * 0.35) e.orbitDir *= -1;
-      } else {
+      } else if (e.state === 'patrol') {
         e.wanderT -= dt;
         if (e.wanderT <= 0) { e.wanderT = rand(2.5, 6); e.wanderA = rand(0, TAU); }
         const tx = e.spawnX + Math.cos(e.wanderA) * 8 - e.pos.x;
         const tz = e.spawnZ + Math.sin(e.wanderA) * 8 - e.pos.z;
         const l = Math.hypot(tx, tz);
         if (l > 0.5) { dirx = tx / l; dirz = tz / l; }
+      } else {
+        const tx = e.lastKnownX - e.pos.x, tz = e.lastKnownZ - e.pos.z;
+        const l = Math.hypot(tx, tz);
+        if (l > 1.5) { dirx = tx / l; dirz = tz / l; }
+        else { e.orbit += dt * 0.8; dirx = Math.cos(e.orbit) * 0.3; dirz = Math.sin(e.orbit) * 0.3; }
       }
       const st = steerAvoid(e, dirx, dirz);
-      const sp = e.def.speed * aggr * (e.alert ? 1 : 0.5);
+      let sp = e.def.speed * aggr;
+      if (e.state === 'patrol') sp = CONFIG.enemies.hound.patrol;
+      else if (e.state === 'investigate' || e.state === 'search') sp = CONFIG.enemies.hound.walk;
       e.vel.x = damp(e.vel.x, st[0] * sp, 5.5, dt);
       e.vel.z = damp(e.vel.z, st[1] * sp, 5.5, dt);
       e.pos.x += e.vel.x * dt;
@@ -2374,11 +2763,11 @@ function updateEnemies(dt) {
       e.lungeCd -= dt;
       if (e.lungeT > 0) {
         e.lungeT -= dt;
-        e.pos.x += -Math.sin(e.yaw) * 11 * dt;
-        e.pos.z += -Math.cos(e.yaw) * 11 * dt;
-      } else if (e.alert && dist < 3.4 && e.lungeCd <= 0) {
-        e.lungeT = 0.22; e.lungeCd = 2.6;
-        hurtPlayer(15, e.pos);
+        e.pos.x += -Math.sin(e.yaw) * CONFIG.enemies.hound.lungeSpeed * dt;
+        e.pos.z += -Math.cos(e.yaw) * CONFIG.enemies.hound.lungeSpeed * dt;
+      } else if (e.state === 'engage' && dist < CONFIG.enemies.hound.lungeRange && e.lungeCd <= 0) {
+        e.lungeT = 0.22; e.lungeCd = CONFIG.enemies.hound.lungeCd;
+        hurtPlayer(CONFIG.enemies.hound.lungeDmg, e.pos);
         Snd.burst(0.2, 'bandpass', 700, 1.2, 0.3);
       }
 
@@ -2405,10 +2794,10 @@ function updateEnemies(dt) {
       grp.userData.eyeGlow.scale.set(0.42, 0.42, 1);
     }
 
-    /* 开火 */
+    /* 开火：警戒 + 射程 + 视线 + 全局限流 */
     if (e.grace > 0) { e.grace -= dt; }
-    else if (e.alert) {
-      const inRange = dist < e.def.range;
+    else if (e.state === 'engage') {
+      const inRange = dist < e.def.range && dist > 2;
       const los = !losBlocked(e.pos.x, e.type === 'drone' ? e.pos.y : e.pos.y + 0.9, e.pos.z, px, P.pos.y + 1.4, pz);
       if (e.telegraph > 0) {
         e.telegraph -= dt;
@@ -2427,12 +2816,18 @@ function updateEnemies(dt) {
           fireEnemyShot(e);
           e.burstLeft--;
           e.burstGap = e.type === 'drone' ? 0.10 : 0.115;
-          if (e.burstLeft <= 0) e.cool = e.def.cool * (1 - Game.aggression * 0.09);
+          if (e.burstLeft <= 0) {
+            const cfg = e.type === 'drone' ? CONFIG.enemies.gull : CONFIG.enemies.hound;
+            e.cool = rand(cfg.coolMin, cfg.coolMax) * (1 - Game.aggression * 0.06);
+            releaseAttack(e);
+          }
         }
       } else if (inRange && los) {
         e.cool -= dt;
-        if (e.cool <= 0) { e.telegraph = e.def.telegraph; e.telegraphT = 0; }
+        if (e.cool <= 0 && canAttack(e)) { e.telegraph = e.def.telegraph; e.telegraphT = 0; }
       }
+    } else {
+      releaseAttack(e);
     }
 
     grp.position.set(e.pos.x, e.pos.y, e.pos.z);
@@ -2493,8 +2888,8 @@ function fireEnemyShot(e) {
   d.normalize();
   const p = getProj(e.type);
   p.mesh.position.copy(from);
-  p.vel.copy(d).multiplyScalar(46);
-  p.life = 2.2;
+  p.vel.copy(d).multiplyScalar(e.def.projSpeed || 46);
+  p.life = 2.4;
   p.dmg = e.def.dmg;
   p.type = e.type;
   p.active = true;
@@ -2591,6 +2986,7 @@ function spawnBlood(p, head) {
   }
 }
 function explosion(p, radius, dmg, shockwave, power = 1) {
+  hearNoise(p.x, p.z, 70);
   const n = Math.round(40 * power);
   for (let i = 0; i < n; i++) {
     const a = rand(0, TAU), ph = rand(-0.6, 1.2), sp = rand(4, 16) * (0.7 + power * 0.35);
@@ -2703,8 +3099,9 @@ function updateTracers(dt) {
 
 const Game = {
   state: 'title', time: 0, animT: 0, startTime: 0,
-  aggression: 0, relaysDown: 0, exfilMsgT: 0, msgT: 0,
-  lightningT: 14, hintT: 0, spawnT: 0,
+  aggression: 0, relaysDown: 0, exfilMsgT: 0, msgT: 0, radioT: 0,
+  lightningT: 34, hintT: 0, spawnT: 7, huntT: 7,
+  retries: 0, spawnQueue: [], contactT: 0, lastContactDir: '',
 };
 let hudDirty = true;
 const IS_TOUCH = window.matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window && navigator.maxTouchPoints > 0);
@@ -2717,7 +3114,6 @@ const Input = {
   fire: false, useHold: false, useTap: false, locked: false, drag: false,
   sens: 0.00215,
 };
-
 const touch = { active: false, mx: 0, mz: 0, lookId: -1, moveId: -1, lx: 0, ly: 0, fire: false, ads: false, jump: false, use: false, sprint: false, crouch: false };
 
 function updateInputState() {
@@ -2743,7 +3139,7 @@ function pollGamepad(dt) {
   if (lx || ly) {
     const kk = (camera.fov / 76);
     Input.yaw -= lx * 2.8 * dt * kk;
-    Input.pitch -= ly * 2.0 * dt * kk;
+    Input.pitch -= ly * 2.0 * dt * kk * (Settings.invertY ? -1 : 1);
     Input.pitch = clamp(Input.pitch, -1.45, 1.45);
   }
   const b = gp.buttons;
@@ -2758,7 +3154,28 @@ function pollGamepad(dt) {
 }
 
 function applySens(v) {
-  Input.sens = 0.0002 + clamp(v, 0, 1) * 0.0060;
+  Input.sens = 0.00215 * clamp(v, 0.2, 3);
+}
+function applySettings() {
+  const v = clamp(Settings.volume, 0, 100) / 100;
+  if (Snd.master) Snd.master.gain.value = 0.72 * v;
+  camera.fov = Settings.fov;
+  camera.updateProjectionMatrix();
+  applySens(Settings.sens);
+  applyQuality();
+  saveSettings();
+}
+function applyQuality() {
+  const tier = settingsTier();
+  const q = QUALITY[tier] || QUALITY.medium;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75) * q.scale);
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  if (moon.shadow.mapSize.x !== q.shadow) {
+    moon.shadow.mapSize.set(q.shadow, q.shadow);
+    if (moon.shadow.map) { moon.shadow.map.dispose(); moon.shadow.map = null; }
+  }
+  if (scene.fog) scene.fog.density = 0.0058 * q.fog;
+  if (rain) { rain.visible = true; rain.material.opacity = 0.30 * q.rain; }
 }
 
 function reqLock() {
@@ -2797,7 +3214,7 @@ function bindInput() {
     if (Input.locked || Input.drag) {
       const kk = Input.sens * (camera.fov / 76);
       Input.yaw -= (e.movementX || 0) * kk;
-      Input.pitch -= (e.movementY || 0) * kk;
+      Input.pitch -= (e.movementY || 0) * kk * (Settings.invertY ? -1 : 1);
       Input.pitch = clamp(Input.pitch, -1.45, 1.45);
     }
   });
@@ -2879,7 +3296,7 @@ function bindInput() {
         touch.lx = t.clientX; touch.ly = t.clientY;
         const kk = Input.sens * (camera.fov / 76) * 1.35;
         Input.yaw -= dx * kk;
-        Input.pitch -= dy * kk;
+        Input.pitch -= dy * kk * (Settings.invertY ? -1 : 1);
         Input.pitch = clamp(Input.pitch, -1.45, 1.45);
       }
     }
@@ -2897,25 +3314,46 @@ function bindInput() {
 
   window.addEventListener('resize', resize);
 
-  /* 鼠标灵敏度 0–1 */
-  const sEl = $('#sensRange');
-  if (sEl) {
-    let saved = 0.35;
-    try {
-      const v = parseFloat(localStorage.getItem('rt_sens'));
-      if (!isNaN(v)) saved = clamp(v, 0, 1);
-    } catch (e) { }
-    sEl.value = String(saved);
-    applySens(saved);
-    const lb = $('#sensVal');
-    if (lb) lb.textContent = saved.toFixed(2);
-    sEl.addEventListener('input', () => {
-      const v = clamp(parseFloat(sEl.value) || 0, 0, 1);
-      applySens(v);
-      try { localStorage.setItem('rt_sens', String(v)); } catch (e) { }
-      if (lb) lb.textContent = v.toFixed(2);
-    });
+  /* 设置面板 */
+  function syncSettingsUI() {
+    const q = $('#setQuality'); if (q) q.value = Settings.quality;
+    const s = $('#setSens'); if (s) s.value = String(Settings.sens);
+    const sv = $('#setSensVal'); if (sv) sv.textContent = Number(Settings.sens).toFixed(2);
+    const iv = $('#setInvert'); if (iv) iv.value = Settings.invertY ? '1' : '0';
+    const v = $('#setVol'); if (v) v.value = String(Settings.volume);
+    const vv = $('#setVolVal'); if (vv) vv.textContent = String(Math.round(Settings.volume));
+    const f = $('#setFov'); if (f) f.value = String(Settings.fov);
+    const fv = $('#setFovVal'); if (fv) fv.textContent = String(Math.round(Settings.fov));
   }
+  window.__syncSettingsUI = syncSettingsUI;
+  syncSettingsUI();
+  const qEl = $('#setQuality');
+  if (qEl) qEl.addEventListener('change', () => { Settings.quality = qEl.value; applySettings(); });
+  const sEl2 = $('#setSens');
+  if (sEl2) sEl2.addEventListener('input', () => {
+    Settings.sens = clamp(parseFloat(sEl2.value) || 1, 0.2, 3);
+    applySens(Settings.sens); saveSettings(); syncSettingsUI();
+  });
+  const iEl = $('#setInvert');
+  if (iEl) iEl.addEventListener('change', () => { Settings.invertY = iEl.value === '1' ? 1 : 0; saveSettings(); });
+  const volEl = $('#setVol');
+  if (volEl) volEl.addEventListener('input', () => {
+    Settings.volume = clamp(parseFloat(volEl.value) || 0, 0, 100);
+    if (Snd.master) Snd.master.gain.value = 0.72 * Settings.volume / 100;
+    saveSettings(); syncSettingsUI();
+  });
+  const fovEl = $('#setFov');
+  if (fovEl) fovEl.addEventListener('input', () => {
+    Settings.fov = clamp(parseFloat(fovEl.value) || 74, 60, 95);
+    camera.fov = Settings.fov; camera.updateProjectionMatrix();
+    saveSettings(); syncSettingsUI();
+  });
+  const fsBtn = $('#btnFullscreen');
+  if (fsBtn) fsBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+    else document.exitFullscreen && document.exitFullscreen();
+  });
 
   /* 界面按钮 */
   const on = (id, fn) => { const el = $('#' + id); if (el) el.addEventListener('click', (e) => { e.stopPropagation(); Snd.init(); Snd.resume(); fn(); }); };
@@ -2924,18 +3362,34 @@ function bindInput() {
   on('btnRestart', () => { startGame(); });
   on('btnRespawn', respawn);
   on('btnAgain', startGame);
+  on('btnTitleSettings', () => openSettings('title'));
+  on('btnTitleControls', () => openControls('title'));
+  on('btnPauseSettings', () => openSettings('pause'));
+  on('btnPauseControls', () => openControls('pause'));
+  on('btnSettingsBack', closeModal);
+  on('btnControlsBack', closeModal);
 }
 
 /* ------------------------------ 10. HUD ------------------------------ */
 let vignT = 0, hmTimer = 0;
 function hudFlash(dmg) { vignT = Math.min(1, 0.42 + dmg / 45); }
-function hudHitmarker(head) {
+function hudHitmarker(head, killed) {
   const el = $('#hitmarker');
-  el.classList.remove('show', 'head');
+  el.classList.remove('show', 'head', 'weak', 'kill');
   void el.offsetWidth;
   el.classList.add('show');
   if (head) el.classList.add('head');
+  if (killed) el.classList.add('kill');
+  else if (head) el.classList.add('weak');
   hmTimer = 0.14;
+}
+function killFeed(e, head) {
+  const feed = $('#killfeed');
+  if (!feed) return;
+  const row = document.createElement('div');
+  row.innerHTML = '<b>' + (head ? 'HEADSHOT' : 'KILL') + '</b> · ' + (e.type === 'drone' ? 'GULL' : 'HOUND');
+  feed.appendChild(row);
+  setTimeout(() => row.remove(), 3300);
 }
 function showSubtitle(text, dur) {
   const el = $('#subtitle');
@@ -2943,27 +3397,54 @@ function showSubtitle(text, dur) {
   el.classList.add('show');
   Game.msgT = dur || 3;
 }
+function radioSay(text, dur) {
+  const el = $('#radio'), txt = $('#radioText');
+  if (!el || !txt) return showSubtitle(text, dur);
+  txt.textContent = text;
+  el.classList.add('show');
+  Game.radioT = dur || 4;
+}
 function refreshHUD() {
   const P = Player;
   $('#hpFill').style.width = clamp(P.hp / P.maxHp * 100, 0, 100) + '%';
   $('#hpText').textContent = Math.ceil(P.hp);
   $('#ammoText').textContent = P.ammo;
   $('#reserveText').textContent = P.reserve;
-  $('#weaponName').textContent = P.reloading > 0 ? 'KR-7 // 换弹中' : 'KR-7 // 全自动';
+  $('#weaponName').textContent = CONFIG.weapon.name + ' // 全自动';
+  $('#weaponState').textContent = P.reloading > 0 ? 'RELOADING' : (P.ammo === 0 ? 'EMPTY' : (P.ads ? 'ADS' : ''));
   const on = (id, ok, txt) => {
     const el = $(id);
     if (!el) return;
     el.classList.toggle('done', ok);
     el.querySelector('.obj-state').textContent = txt;
   };
-  for (const r of World.relays) {
-    on('#obj-' + r.id, r.destroyed, r.destroyed ? 'OFFLINE' : 'ONLINE');
-  }
+  for (const r of World.relays) on('#obj-' + r.id, r.destroyed, r.destroyed ? 'OFFLINE' : 'ONLINE');
   const ready = Game.relaysDown >= 3;
   on('#obj-EXFIL', ready, ready ? 'READY' : 'LOCKED');
   const lootN = (World.loot || []).filter(l => l.looted).length;
   const lootEl = $('#obj-LOOT');
   if (lootEl) lootEl.textContent = '补给点 · ' + lootN + ' / 3（可选）';
+  const objText = $('#objectiveText');
+  if (objText) {
+    objText.textContent = ready ? 'GET TO THE BOAT · 前往撤离点'
+      : (Game.relaysDown === 2 ? 'CUT THE LAST RELAY · 切断最后一座' : 'CUT THE THREE UPLINKS · 切断三座中继');
+  }
+  const pips = $$('#relayPips i');
+  pips.forEach((el, i) => el.classList.toggle('on', i < Game.relaysDown));
+  const segs = $$('#hpSegs i');
+  const fill = P.hp / P.maxHp * 10;
+  segs.forEach((el, i) => {
+    el.classList.toggle('on', i < Math.ceil(fill));
+    el.classList.toggle('low', P.hp < 32 && i < Math.ceil(fill));
+  });
+  const ammoPips = $('#ammoPips');
+  if (ammoPips) {
+    if (ammoPips.childElementCount !== P.magSize) {
+      ammoPips.innerHTML = '';
+      for (let i = 0; i < P.magSize; i++) ammoPips.appendChild(document.createElement('i'));
+    }
+    Array.from(ammoPips.children).forEach((el, i) => el.classList.toggle('off', i >= P.ammo));
+  }
   $('#crosshair').style.opacity = P.ads ? '0.55' : '1';
 }
 
@@ -2979,17 +3460,25 @@ function updateHUDFx(dt) {
   if (p.style.display !== 'none') { }
 }
 
-/* 罗盘 */
+/* 罗盘：刻度带 + 目标标记 */
 const compassMarks = [];
+const compassTicks = [];
 function buildCompass() {
+  const tape = $('#compassTape');
   const strip = $('#compassStrip');
-  const dirs = [['N', 0], ['NE', -Math.PI / 4], ['E', -Math.PI / 2], ['SE', -Math.PI * 0.75], ['S', Math.PI], ['SW', Math.PI * 0.75], ['W', Math.PI / 2], ['NW', Math.PI / 4]];
-  for (const d of dirs) {
-    const el = document.createElement('div');
-    el.className = 'cm dir' + (d[0].length === 1 ? ' card' : '');
-    el.textContent = d[0];
-    strip.appendChild(el);
-    compassMarks.push({ el, yaw: d[1], card: true });
+  const CARD = { 0: 'N', 45: 'NE', 90: 'E', 135: 'SE', 180: 'S', 225: 'SW', 270: 'W', 315: 'NW' };
+  for (let deg = 0; deg < 360; deg += 5) {
+    const tick = document.createElement('div');
+    tick.className = 'ctick' + (deg % 45 === 0 ? ' major' : (deg % 15 === 0 ? ' mid' : ''));
+    tape.appendChild(tick);
+    compassTicks.push({ el: tick, deg });
+    if (deg % 15 === 0) {
+      const lab = document.createElement('div');
+      if (CARD[deg]) { lab.className = 'clabel card'; lab.textContent = CARD[deg]; }
+      else { lab.className = 'clabel num'; lab.textContent = String(deg).padStart(3, '0'); }
+      tape.appendChild(lab);
+      compassTicks.push({ el: lab, deg, label: true });
+    }
   }
   for (const r of World.relays) {
     const el = document.createElement('div');
@@ -3006,15 +3495,23 @@ function buildCompass() {
 }
 
 function updateCompass() {
-  const W = $('#compassStrip').clientWidth || 320;
+  const W = $('#compassWrap').clientWidth || 560;
+  const bearing = ((-Player.yaw * 180 / Math.PI) % 360 + 360) % 360;
+  const degEl = $('#compassDeg');
+  if (degEl) degEl.textContent = String(Math.round(bearing) % 360).padStart(3, '0');
+  for (const t of compassTicks) {
+    let rel = t.deg - bearing;
+    while (rel > 180) rel -= 360;
+    while (rel < -180) rel += 360;
+    if (Math.abs(rel) > 90) { t.el.style.display = 'none'; continue; }
+    t.el.style.display = 'block';
+    t.el.style.left = (50 + (-rel / 90) * 50).toFixed(2) + '%';
+    if (t.label) t.el.style.opacity = String(1 - Math.abs(rel) / 90 * 0.55);
+  }
   const half = 1.30;
   for (const m of compassMarks) {
-    let target;
-    if (m.card) target = m.yaw;
-    else {
-      const p = m.relay ? m.relay.pos : V3(0, 0, 84);
-      target = Math.atan2(-(p.x - Player.pos.x), -(p.z - Player.pos.z));
-    }
+    const p = m.relay ? m.relay.pos : V3(0, 0, 84);
+    const target = Math.atan2(-(p.x - Player.pos.x), -(p.z - Player.pos.z));
     let rel = target - Player.yaw;
     while (rel > Math.PI) rel -= TAU;
     while (rel < -Math.PI) rel += TAU;
@@ -3050,28 +3547,59 @@ const RELAY_MSG = [
 
 function aliveCount() { return enemies.filter(e => !e.dead).length; }
 
-function spawnWave(n, type) {
-  const pts = SPAWNS.filter(p => {
-    const d = Math.hypot(p[0] - Player.pos.x, p[1] - Player.pos.z);
-    return d > 30 && d < 115;
-  });
-  const pool = pts.length ? pts : SPAWNS;
+const DIR8 = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+function announceContact(x, z) {
+  const dx = x - Player.pos.x, dz = z - Player.pos.z;
+  const ang = Math.atan2(-dx, -dz);
+  const rel = ((-ang * 180 / Math.PI + 360) % 360);
+  const idx = Math.round(rel / 45) % 8;
+  Game.contactT = 1.6;
+  Game.lastContactDir = DIR8[idx];
+  const el = $('#contactWarn');
+  if (el) { el.textContent = 'CONTACT — ' + DIR8[idx]; el.classList.add('show'); }
+}
+
+function spawnWave(n, type, stagger = true) {
   for (let i = 0; i < n; i++) {
-    if (aliveCount() >= 22) break;
-    const p = pick(pool);
-    spawnEnemy(type, p[0] + rand(-5, 5), p[1] + rand(-5, 5));
+    Game.spawnQueue.push({ type, t: stagger ? i * CONFIG.mission.waveGap : 0 });
+  }
+}
+
+function flushSpawnQueue(dt) {
+  for (let i = Game.spawnQueue.length - 1; i >= 0; i--) {
+    const q = Game.spawnQueue[i];
+    q.t -= dt;
+    if (q.t > 0) continue;
+    if (aliveCount() >= CONFIG.mission.maxAlive) { Game.spawnQueue.splice(i, 1); continue; }
+    const pts = SPAWNS.filter(p => {
+      const d = Math.hypot(p[0] - Player.pos.x, p[1] - Player.pos.z);
+      return d > 30 && d < 115;
+    });
+    const p = pick(pts.length ? pts : SPAWNS);
+    const sx = p[0] + rand(-5, 5), sz = p[1] + rand(-5, 5);
+    spawnEnemy(q.type, sx, sz);
+    announceContact(sx, sz);
+    Game.spawnQueue.splice(i, 1);
   }
 }
 
 /* 持续增援：场上敌人偏少就补一批，避免空场 */
 function reinforce(dt) {
   Game.spawnT -= dt;
-  if (Game.spawnT > 0) return;
-  Game.spawnT = 4.5;
-  const target = 8 + Game.aggression * 3;
-  if (aliveCount() >= target) return;
-  const n = Math.min(2, target - aliveCount());
-  for (let i = 0; i < n; i++) spawnWave(1, Math.random() < 0.55 ? 'drone' : 'hound');
+  if (Game.spawnT <= 0) {
+    Game.spawnT = 7;
+    const target = 6 + Game.aggression;
+    if (aliveCount() < target) {
+      spawnWave(1, Math.random() < 0.55 ? 'drone' : 'hound');
+    }
+  }
+  if (Game.relaysDown >= 3) {
+    Game.huntT -= dt;
+    if (Game.huntT <= 0) {
+      Game.huntT = 7;
+      if (aliveCount() < CONFIG.mission.maxAlive) spawnWave(2, 'hound');
+    }
+  }
 }
 
 function destroyRelay(r) {
@@ -3093,9 +3621,14 @@ function destroyRelay(r) {
       rand(-6, 6), rand(-2, 7), rand(-6, 6), rand(0.5, 1.4), 1.0, rand(0.5, 0.85), rand(0.1, 0.3), 9);
   }
   showSubtitle(RELAY_MSG[Math.min(Game.relaysDown - 1, 2)], 4.5);
-  if (Game.relaysDown === 1) { spawnWave(7, 'drone'); spawnWave(6, 'hound'); }
-  else if (Game.relaysDown === 2) { spawnWave(9, 'drone'); spawnWave(8, 'hound'); }
-  else if (Game.relaysDown === 3) { spawnWave(9, 'drone'); spawnWave(8, 'hound'); }
+  radioSay(RELAY_MSG[Math.min(Game.relaysDown - 1, 2)], 4.5);
+  hearNoise(r.pos.x, r.pos.z, 90);
+  if (Game.relaysDown === 1) { spawnWave(3, 'drone'); spawnWave(2, 'hound'); }
+  else if (Game.relaysDown === 2) { spawnWave(4, 'drone'); spawnWave(3, 'hound'); }
+  else if (Game.relaysDown === 3) {
+    spawnWave(5, 'hound');
+    Game.huntT = 7;
+  }
   Snd.setMusicLevel(Math.min(3, Game.relaysDown + 1));
   hudDirty = true;
 }
@@ -3139,7 +3672,7 @@ function updateInteract(dt) {
   }
 
   /* 2) 中继站：长按 E */
-  let near = null, best = 4.2;
+  let near = null, best = CONFIG.mission.relayRadius;
   for (const r of World.relays) {
     if (r.destroyed) { r.hold = 0; continue; }
     const d = Math.hypot(r.pos.x - P.pos.x, r.pos.z - P.pos.z);
@@ -3152,21 +3685,21 @@ function updateInteract(dt) {
   if (Input.useHold) {
     near.hold += (Game.rawDt || dt);
     near.beepT = (near.beepT || 0) - dt;
-    if (near.beepT <= 0) { Snd.relayBeep(Math.floor(clamp(near.hold / 2.2, 0, 1) * 6)); near.beepT = 0.20; }
-    if (near.hold >= 2.2) { near.hold = 0; destroyRelay(near); }
+    if (near.beepT <= 0) { Snd.relayBeep(Math.floor(clamp(near.hold / CONFIG.mission.relayHold, 0, 1) * 6)); near.beepT = 0.20; }
+    if (near.hold >= CONFIG.mission.relayHold) { near.hold = 0; destroyRelay(near); }
   } else {
-    near.hold = Math.max(0, near.hold - (Game.rawDt || dt) * 1.8);
+    near.hold = Math.max(0, near.hold - (Game.rawDt || dt) * CONFIG.mission.relayRelease);
   }
-  $('#promptFill').style.width = (clamp(near.hold / 2.2, 0, 1) * 100).toFixed(1) + '%';
+  $('#promptFill').style.width = (clamp(near.hold / CONFIG.mission.relayHold, 0, 1) * 100).toFixed(1) + '%';
 }
 
 function updateExfil(dt) {
   const d = Math.hypot(0 - Player.pos.x, 84 - Player.pos.z);
-  if (d < 7.5) {
+  if (d < CONFIG.mission.exfilRadius) {
     if (Game.relaysDown >= 3) { winGame(); return; }
     Game.exfilMsgT -= dt;
     if (Game.exfilMsgT <= 0) {
-      showSubtitle('撤离艇不会在交火中等你。先切断三座上行中继站（' + Game.relaysDown + ' / 3）。', 3.5);
+      radioSay('撤离艇不会在交火中等你。先切断三座上行中继站（' + Game.relaysDown + ' / 3）。', 3.5);
       Game.exfilMsgT = 5;
     }
   }
@@ -3178,7 +3711,7 @@ function rating() {
   if (t < 270) pts += 2; else if (t < 400) pts += 1;
   const acc = Player.shots ? Player.hits / Player.shots : 0;
   if (acc >= 0.5) pts += 2; else if (acc >= 0.3) pts += 1;
-  if (Player.deaths === 0) pts += 1;
+  if (Game.retries === 0) pts += 1;
   const names = ['Messy', 'Loud', 'Steady', 'Clean', 'Sharp', 'Surgical'];
   return { pts, name: names[clamp(pts, 0, 5)], acc, t };
 }
@@ -3204,27 +3737,61 @@ function updateLightning(dt) {
 }
 
 /* ------------------------------ 12. 流程 ------------------------------ */
-function hideScreens() { $$('.screen').forEach(s => s.classList.add('hidden')); }
+function hideScreens() {
+  $$('.screen').forEach(s => s.classList.add('hidden'));
+  const hud = $('#hud'); if (hud) hud.style.opacity = '1';
+}
 function showScreen(name) {
   hideScreens();
   const el = $('#screen-' + name);
   if (el) el.classList.remove('hidden');
+  const hud = $('#hud');
+  if (hud) hud.style.opacity = (name === 'pause') ? '1' : '0';
+}
+function openSettings(ret) {
+  Game.settingsReturn = ret;
+  if (document.pointerLockElement) document.exitPointerLock();
+  Input.fire = false; Input.adsHeld = false;
+  showScreen('settings');
+  if (window.__syncSettingsUI) window.__syncSettingsUI();
+  Snd.init(); Snd.resume();
+}
+function openControls(ret) {
+  Game.settingsReturn = ret;
+  if (document.pointerLockElement) document.exitPointerLock();
+  Input.fire = false; Input.adsHeld = false;
+  showScreen('controls');
+}
+function closeModal() {
+  const ret = Game.settingsReturn || 'title';
+  if (ret === 'pause') { showScreen('pause'); return; }
+  if (ret === 'title') { showScreen('title'); return; }
+  if (Game.state === 'play') { hideScreens(); if (!IS_TOUCH) reqLock(); }
+  else if (Game.state === 'paused') showScreen('pause');
+  else showScreen('title');
 }
 
 function startGame() {
   Snd.init(); Snd.resume();
+  if (Snd.master) Snd.master.gain.value = 0.72 * Settings.volume / 100;
   if (!Snd.music) Snd.startMusic();
   Snd.setMusicLevel(0);
   hideScreens();
   Game.state = 'play';
   Game.time = 0; Game.startTime = 0;
   Game.aggression = 0; Game.relaysDown = 0; Game.exfilMsgT = 0;
-  Game.looted = 0; Game.spawnT = 0;
+  Game.looted = 0; Game.spawnT = 7; Game.spawnQueue.length = 0; Game.huntT = 7;
+  Game.retries = 0; Game.contactT = 0;
+  $('#killfeed').innerHTML = '';
+  $('#contactWarn').classList.remove('show');
+  $('#radio').classList.remove('show');
   Player.kills = 0; Player.shots = 0; Player.hits = 0; Player.headshots = 0; Player.deaths = 0;
-  Player.hp = Player.maxHp; Player.ammo = 30; Player.reserve = 120;
+  Player.retries = 0;
+  Player.hp = Player.maxHp; Player.ammo = CONFIG.weapon.mag; Player.reserve = CONFIG.weapon.reserve;
   Player.dead = false;
   Player.pos.set(0, 0, -84);
   Player.climb = null; Player.climbPitch = 0; Player.climbCd = 0;
+  Player.coyoteT = 0; Player.jumpBufT = 0; Player.fellFrom = 0;
   Input.yaw = Math.PI; Input.pitch = 0;
   Input.fire = false; Input.adsHeld = false; Input.useHold = false; Input.useTap = false;
 
@@ -3249,10 +3816,12 @@ function startGame() {
     if (L.light) L.light.intensity = 18;
   }
 
-  spawnWave(7, 'drone');
-  spawnWave(5, 'hound');
+  spawnWave(3, 'drone');
+  spawnWave(1, 'hound');
   hudDirty = true;
+  refreshHUD();
   if (!IS_TOUCH) { reqLock() }
+  radioSay('CONTROL：切断 A / B / C 三座上行中继站，然后到南端码头登艇。', 5);
   showSubtitle('任务：切断 A / B / C 三座上行中继站，再前往南端码头撤离', 5);
 }
 
@@ -3277,7 +3846,7 @@ function respawn() {
   Player.pos.set(0, 0, -84);
   Player.climb = null; Player.climbPitch = 0; Player.climbCd = 0;
   Input.yaw = Math.PI; Input.pitch = 0;
-  for (const e of enemies) { e.alert = false; e.lastSeen = 99; }
+  for (const e of enemies) { e.alert = false; e.lastSeen = 99; e.state = 'patrol'; e.searchT = 0; releaseAttack(e); }
   Game.state = 'play';
   hideScreens();
   if (!Snd.music) Snd.startMusic();
@@ -3298,6 +3867,7 @@ function winGame() {
   $('#winKills').textContent = Player.kills;
   $('#winAcc').textContent = (r.acc * 100).toFixed(1) + '%';
   $('#winDeaths').textContent = Player.deaths;
+  $('#winRetries').textContent = Game.retries;
   $('#winRating').textContent = r.name;
   $('#winPoints').textContent = r.pts + ' / 5';
   showScreen('win');
@@ -3344,6 +3914,7 @@ function update(dt) {
   if (Input.fire) shoot();
   updateEnemies(dt);
   reinforce(dt);
+  flushSpawnQueue(dt);
   updateProjectiles(dt);
   updateInteract(dt);
   updateExfil(dt);
@@ -3352,6 +3923,14 @@ function update(dt) {
   if (Game.msgT > 0) {
     Game.msgT -= dt;
     if (Game.msgT <= 0) $('#subtitle').classList.remove('show');
+  }
+  if (Game.radioT > 0) {
+    Game.radioT -= dt;
+    if (Game.radioT <= 0) $('#radio').classList.remove('show');
+  }
+  if (Game.contactT > 0) {
+    Game.contactT -= dt;
+    if (Game.contactT <= 0) $('#contactWarn').classList.remove('show');
   }
   updateHUDFx(dt);
   updateCompass();
@@ -3397,6 +3976,7 @@ function frame(now) {
   lastFrame = now;
   Game.rawDt = Math.min(dt, 0.25);
   if (dt > 0.06) dt = 0.06;
+  Game.fps = damp(Game.fps || 60, dt > 0 ? 1 / Math.max(dt, 0.001) : 60, 3, dt);
   Game.animT += dt;
 
   if (Game.state === 'play') {
@@ -3422,16 +4002,39 @@ function frame(now) {
 /* ------------------------------ 14. 启动 ------------------------------ */
 function boot() {
   $('#loadText').textContent = '正在生成程序化纹理与几何体…';
-  window.__RT = { Player, Game, enemies, World, camera, renderer, scene, vmScene, vmCamera, gun, muzzleTip, Input, Snd, hurtPlayer, tryClimb, supportHeight, parts, tracers, killEnemy, damageEnemy, shoot };
+  try {
+    const params = new URLSearchParams(location.search);
+    if (params.get('q') && QUALITY[params.get('q')]) Settings.quality = params.get('q');
+    if (params.get('noaudio') === '1') Settings.volume = 0;
+  } catch (e) { }
+  window.__RT = { Player, Game, enemies, World, camera, renderer, scene, vmScene, vmCamera, gun, muzzleTip, Input, Snd, hurtPlayer, tryClimb, supportHeight, parts, tracers, killEnemy, damageEnemy, shoot, traceShot };
+  window.__G = {
+    game: Game, player: Player, enemies, world: World, config: CONFIG, settings: Settings,
+    start: startGame, respawn, cutRelay: () => { const r = World.relays.find(x => !x.destroyed); if (r) destroyRelay(r); },
+    spawn: (type, x, z) => spawnEnemy(type || 'drone', x || 0, z || 0),
+    hear: (x, z, r) => hearNoise(x || 0, z || 0, r || 50),
+    trace: (o, d) => traceShot(o, d)
+  };
+  window.__stats = () => ({
+    state: Game.state, fps: Math.round(Game.fps || 0), enemies: aliveCount(), aliveCap: CONFIG.mission.maxAlive,
+    relays: Game.relaysDown, retries: Game.retries, quality: settingsTier(),
+    drawCalls: renderer.info.render.calls, triangles: renderer.info.render.triangles
+  });
   bindInput();
   buildCompass();
   resize();
+  applySettings();
   playerReset(true);
   refreshHUD();
   showScreen('title');
   const ld = $('#loading');
   ld.classList.add('gone');
   setTimeout(() => ld.remove(), 700);
+  window.__ready = true;
+  try {
+    const params = new URLSearchParams(location.search);
+    if (params.get('autostart') === '1') setTimeout(startGame, 120);
+  } catch (e) { }
   requestAnimationFrame(frame);
 }
 
