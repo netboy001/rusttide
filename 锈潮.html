@@ -58,7 +58,9 @@ html,body{width:100%;height:100%;overflow:hidden;background:#04070a;color:var(--
 
 #hpWrap{position:fixed;left:24px;bottom:24px;width:248px;}
 .hp-label{font-size:9px;letter-spacing:.26em;color:var(--dim);margin-bottom:5px;}
-#hpBar{height:5px;background:rgba(255,255,255,.10);overflow:hidden;}
+#hpBar{height:7px;background:rgba(255,255,255,.10);overflow:hidden;position:relative;}
+#hpBar::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),rgba(8,12,14,.78) calc(10% - 1px) 10%);}
 #hpFill{height:100%;width:100%;background:linear-gradient(90deg,#ff7a5a,var(--amber));transition:width .1s linear;}
 #hpText{font-family:var(--mono);font-size:21px;color:#eef6fa;margin-top:4px;letter-spacing:.05em;}
 #ammoWrap{position:fixed;right:24px;bottom:24px;text-align:right;}
@@ -245,10 +247,6 @@ h1{color:var(--bone);text-shadow:0 0 56px rgba(255,179,71,.16);font-family:"Big 
 #relayPips i.on{background:var(--signal);border-color:var(--signal);box-shadow:0 0 10px rgba(255,179,71,.5);}
 
 /* Vitals / ammo pips */
-#hpSegs{display:flex;gap:3px;margin-top:7px;}
-#hpSegs i{display:block;flex:1;height:5px;background:rgba(232,228,218,.13);border-top:1px solid rgba(232,228,218,.18);}
-#hpSegs i.on{background:linear-gradient(180deg,var(--signal),#d2622a);}
-#hpSegs i.low{background:var(--alarm);}
 #ammoPips{display:flex;gap:2px;justify-content:flex-end;margin-top:8px;height:7px;}
 #ammoPips i{width:3px;height:7px;background:var(--bone);opacity:.82;}
 #ammoPips i.off{background:rgba(232,228,218,.16);opacity:1;}
@@ -344,7 +342,6 @@ h1{color:var(--bone);text-shadow:0 0 56px rgba(255,179,71,.16);font-family:"Big 
     <div class="hp-label">VITALS // 生命</div>
     <div id="hpBar"><div id="hpFill"></div></div>
     <div id="hpText">100</div>
-    <div id="hpSegs"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   </div>
 
   <div id="ammoWrap">
@@ -1941,9 +1938,9 @@ function updatePlayer(dt) {
   P.meleeT = Math.max(0, P.meleeT - dt);
 
   /* 相机 */
-  const bobAmp = P.ads ? 0.006 : (P.sprint ? 0.045 : 0.022);
+  const bobAmp = P.ads ? 0.003 : (P.sprint ? 0.022 : 0.012);
   const bob = Math.sin(P.bobT) * bobAmp * clamp(P.speedNow / 5, 0, 1);
-  const bob2 = Math.abs(Math.cos(P.bobT)) * bobAmp * 0.7 * clamp(P.speedNow / 5, 0, 1);
+  const bob2 = Math.abs(Math.cos(P.bobT)) * bobAmp * 0.35 * clamp(P.speedNow / 5, 0, 1);
   const eye = P.crouch ? CONFIG.player.crouchEye : P.eyeH;
   P.curEye = damp(P.curEye === undefined ? eye : P.curEye, eye, 12, dt);
   camera.position.set(P.pos.x, P.pos.y + P.curEye + bob2 - P.landT * 0.35, P.pos.z);
@@ -1952,7 +1949,7 @@ function updatePlayer(dt) {
   camera.rotation.set(
     P.pitch + (P.recoilP || 0) + (P.climbPitch || 0),
     P.yaw + (P.recoilY || 0),
-    -I_strafe() * 0.014 * (1 - P.adsT)
+    0
   );
 
   const baseFov = Settings.fov;
@@ -3209,12 +3206,16 @@ function bindInput() {
     if (e.button === 2) Input.adsHeld = false;
   });
 
+  let lockGuardUntil = 0;
   document.addEventListener('mousemove', (e) => {
     if (Game.state !== 'play') return;
+    if (performance.now() < lockGuardUntil) return;
     if (Input.locked || Input.drag) {
       const kk = Input.sens * (camera.fov / 76);
-      Input.yaw -= (e.movementX || 0) * kk;
-      Input.pitch -= (e.movementY || 0) * kk * (Settings.invertY ? -1 : 1);
+      const mx = clamp(e.movementX || 0, -140, 140);
+      const my = clamp(e.movementY || 0, -140, 140);
+      Input.yaw -= mx * kk;
+      Input.pitch -= my * kk * (Settings.invertY ? -1 : 1);
       Input.pitch = clamp(Input.pitch, -1.45, 1.45);
     }
   });
@@ -3222,7 +3223,7 @@ function bindInput() {
   let wasLocked = false;
   document.addEventListener('pointerlockchange', () => {
     const locked = document.pointerLockElement === cvs;
-    if (locked) wasLocked = true;
+    if (locked) { wasLocked = true; lockGuardUntil = performance.now() + 220; }
     else if (wasLocked && Game.state === 'play') { wasLocked = false; pauseGame(); }
     Input.locked = locked;
   });
@@ -3431,12 +3432,6 @@ function refreshHUD() {
   }
   const pips = $$('#relayPips i');
   pips.forEach((el, i) => el.classList.toggle('on', i < Game.relaysDown));
-  const segs = $$('#hpSegs i');
-  const fill = P.hp / P.maxHp * 10;
-  segs.forEach((el, i) => {
-    el.classList.toggle('on', i < Math.ceil(fill));
-    el.classList.toggle('low', P.hp < 32 && i < Math.ceil(fill));
-  });
   const ammoPips = $('#ammoPips');
   if (ammoPips) {
     if (ammoPips.childElementCount !== P.magSize) {
@@ -3620,7 +3615,6 @@ function destroyRelay(r) {
     spawnParticle(r.pos.x, r.pos.y + 5, r.pos.z,
       rand(-6, 6), rand(-2, 7), rand(-6, 6), rand(0.5, 1.4), 1.0, rand(0.5, 0.85), rand(0.1, 0.3), 9);
   }
-  showSubtitle(RELAY_MSG[Math.min(Game.relaysDown - 1, 2)], 4.5);
   radioSay(RELAY_MSG[Math.min(Game.relaysDown - 1, 2)], 4.5);
   hearNoise(r.pos.x, r.pos.z, 90);
   if (Game.relaysDown === 1) { spawnWave(3, 'drone'); spawnWave(2, 'hound'); }
@@ -3822,7 +3816,6 @@ function startGame() {
   refreshHUD();
   if (!IS_TOUCH) { reqLock() }
   radioSay('CONTROL：切断 A / B / C 三座上行中继站，然后到南端码头登艇。', 5);
-  showSubtitle('任务：切断 A / B / C 三座上行中继站，再前往南端码头撤离', 5);
 }
 
 function pauseGame() {
