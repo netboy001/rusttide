@@ -3195,7 +3195,7 @@ if (renderer.initTexture) renderer.initTexture(explosionTex);
 
 /* 集装箱弹孔：实例化四边形贴片，单次 draw call，最多保留 96 个 */
 const HOLE_MAX = 96;
-const holeGeo = new THREE.PlaneGeometry(0.14, 0.14);
+const holeGeo = new THREE.PlaneGeometry(0.18, 0.18);
 const holeMat = new THREE.MeshBasicMaterial({
   map: texHole(), transparent: true, alphaTest: 0.05, depthWrite: false,
   polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3,
